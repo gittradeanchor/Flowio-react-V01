@@ -257,14 +257,8 @@ export default function Preinstall() {
       return;
     }
 
-    // Destination: the backend proxy when VITE_PREINSTALL_ENDPOINT is set (Cloudflare Worker that signs and forwards
-    // to the production backend), otherwise the legacy Apps Script. Remove the legacy path once the backend is live.
-    const backendEndpoint = (import.meta as any).env?.VITE_PREINSTALL_ENDPOINT || "";
-    const endpoint = backendEndpoint || (import.meta as any).env?.VITE_GSCRIPT_URL || "";
-    if (!endpoint) {
-      setSubmitError("This form is not connected yet. Please tell us and we will fix it.");
-      return;
-    }
+    // Destination: the signing Cloudflare Worker, which forwards to the production backend /preinstall.
+    const endpoint = (import.meta as any).env?.VITE_PREINSTALL_ENDPOINT || "/api/preinstall";
 
     setIsSubmitting(true);
     setSubmitError("");
@@ -272,37 +266,13 @@ export default function Preinstall() {
 
     try {
       const submitted = { ...form, ...derivedGst(form.gst_mode), business_hours: `${form.working_start}-${form.working_end}`, consent_text: CONSENT_TEXT, consent_version: "2026-10-29" };
-      const payload = {
-        event: "preinstall_submitted",
-        timestamp: new Date().toISOString(),
-        token: form.token,
-        pid: form.pid,
-        essentialsPct,
-        form: submitted, // store full payload
-      };
-
-      let res: Response;
-      if (backendEndpoint) {
-        res = await fetch(backendEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            payload: JSON.stringify({ token: form.token, essentialsPct, form: submitted }),
-          }),
-        });
-      } else {
-        // Legacy: x-www-form-urlencoded avoids CORS preflight/OPTIONS headaches with Apps Script
-        const body = new URLSearchParams();
-        body.set("event", "preinstall_submitted");
-        body.set("token", form.token);
-        if (form.pid) body.set("pid", form.pid);
-        body.set("payload", JSON.stringify(payload));
-        res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-          body: body.toString(),
-        });
-      }
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payload: JSON.stringify({ token: form.token, essentialsPct, form: submitted }),
+        }),
+      });
 
       const raw = await res.text();
 
