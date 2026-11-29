@@ -70,9 +70,11 @@ export default {
     let result = {};
     try { result = await upstream.json(); } catch { /* non-JSON upstream: treated as failure below */ }
     if (upstream.ok && result && result.ok) {
-      return json({ ok: true, status: result.status || 'STAGED', errors: Array.isArray(result.errors) ? result.errors : [] }, 200, cors);
+      console.log(JSON.stringify({ preinstall: 'ok', status: result.status, correlationId: result.correlationId }));
+      return json({ ok: true, status: result.status || 'STAGED', errors: Array.isArray(result.errors) ? result.errors : [], correlationId: result.correlationId || null }, 200, cors);
     }
     const code = String((result && result.code) || upstream.status);
-    return json({ ok: false, code }, upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502, cors);
+    console.log(JSON.stringify({ preinstall: 'fail', code, httpStatus: upstream.status, correlationId: result && result.correlationId }));
+    return json({ ok: false, code, correlationId: (result && result.correlationId) || null }, upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502, cors);
   },
 };
