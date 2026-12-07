@@ -64,7 +64,7 @@ export const Hero = () => {
 
                         {/* What happens after click — reduces friction */}
                         <p className="text-[12px] md:text-[13px] text-text-muted text-center md:text-left w-full">
-                            Build a real quote below — we'll text it to your phone with a live accept link.
+                            Build a real quote below. We'll text it to your phone with a live accept link.
                         </p>
 
                     </div>
