@@ -14,7 +14,7 @@ export const LEGAL_READY = true; // founder approved A8. NOTE: not yet read by a
 const CONTACT_EMAIL = 'hello@tradeanchor.com.au';
 const REFUND_EMAIL = 'refunds@tradeanchor.com.au'; // confirmed by founder
 const RETENTION = '12 months after our last contact, or sooner if you ask me to delete it'; // founder answer: 12 months (asked as a question, confirm)
-const UPDATED = '15 November 2026';
+const UPDATED = '7 December 2026';
 
 const H2 = ({ children }: { children: React.ReactNode }) => (
     <h2 className="text-xl font-black text-navy mt-8 mb-2">{children}</h2>
@@ -117,15 +117,16 @@ export const Privacy = () => (
         <P>Quote data does not stay only in your Google account. It passes through and is stored on the backend I host, and I can see it. Your own copies also live in your Google account and stay there if this ends.</P>
 
         <H2>4. Google access</H2>
-        <P>The Google permission requested is limited to the files this workflow creates and opens. I do not request access to your whole Drive and I do not request any permission that would let me read your email.</P>
+        <P>The Google permission requested is limited to the files this workflow creates and opens. I do not request access to your whole Drive and I do not request any permission that would let me read your email. My use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. It is not sold, not used for advertising and not used to train generalised AI models.</P>
 
         <H2>5. Why I hold it, and for how long</H2>
         <P>Your contact details are held so I can reply to you, run the call, install the workflow and support it. Quote data is held so the quoting, acceptance and booking-request functions work.</P>
+        <P>I also use de-identified, aggregated quoting and pricing information (for example typical prices for common jobs, and how long quotes take to be accepted) to run and improve the service and to show you benchmarks. It never identifies you or your customers.</P>
         <P>Retention: {RETENTION}.</P>
 
         <H2>6. Who else can see it</H2>
-        <P>Nobody buys it and nobody rents it. It is handled by the services this site and the workflow run on: Google (Sheets, Drive, Calendar, Apps Script), Make (automation), ClickSend (text messages), Stripe (payments), Calendly (call booking), Meta (Meta Pixel, advertising measurement — see below) and Cloudflare (website delivery). Some of these process data outside Australia. Make, for example, runs in the United States.</P>
-        <P>This site uses the Meta Pixel, which places a cookie in your browser and tells me, in aggregate, whether someone who saw an ad on Facebook or Instagram went on to try the demo, book a call, or request the audit — so I can tell whether that advertising is working. It does not give me your name, email or phone number by itself. You can block or clear this cookie in your browser at any time without breaking the site. This use is disclosed under the Australian Privacy Act 1988 (Cth).</P>
+        <P>Nobody buys it and nobody rents it. It is handled by the services this site and the workflow run on: Google (Sheets, Drive, Calendar, Apps Script), Make (automation), ClickSend (text messages), Stripe (payments), Google Cloud (hosting, Sydney Australia), Calendly (call booking), Meta (Meta Pixel, advertising measurement, see below) and Cloudflare (website delivery). Some of these process data outside Australia. Make, for example, runs in the United States.</P>
+        <P>This site uses the Meta Pixel, which places a cookie in your browser and tells me, in aggregate, whether someone who saw an ad on Facebook or Instagram went on to try the demo, book a call, or request the audit, so I can tell whether that advertising is working. It does not give me your name, email or phone number by itself. You can block or clear this cookie in your browser at any time without breaking the site. This use is disclosed under the Australian Privacy Act 1988 (Cth).</P>
 
         <H2>7. Messages you receive from me</H2>
         <P>Marketing messages identify me and include a way to opt out. If you ask me to stop contacting you, I stop within five business days and keep only what I need to honour that request.</P>

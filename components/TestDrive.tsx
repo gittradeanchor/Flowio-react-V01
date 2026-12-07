@@ -542,7 +542,7 @@ export const TestDrive = () => {
                                             </button>
                                             
                                             <p className="text-center text-xs font-semibold text-text-muted mt-3">
-                                                Add items, tap Generate — see the full quote-to-booking flow.
+                                                Add items, tap Generate and see the full quote-to-booking flow.
                                             </p>
                                             <p className="text-center text-xs text-orange font-medium mt-1.5 opacity-80">
                                                 Next: We'll text this quote to your phone with a live accept link →
