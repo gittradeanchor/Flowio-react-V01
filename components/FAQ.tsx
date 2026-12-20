@@ -48,7 +48,7 @@ const FAQS = [
     {
         id: 'texts',
         q: "How many texts are included?",
-        a: "600 text parts a month, included in the $149. A text part is one SMS segment of up to 160 characters, and a typical quote text is 1 or 2 parts. I text you when you reach 80 percent used. You can top up at 15c a part, ex GST, by a link from your panel. If you reach the limit, only follow-up reminders to your customers pause. Quote, booking and invoice texts, and all your alerts and summaries, keep sending."
+        a: "600 text parts a month, included in the $149. A text part is one SMS segment of up to 160 characters, and a typical quote text is 1 or 2 parts. I text you when you reach 80 percent used. You can top up at 15c a part, ex GST, by a link from your panel. Unused parts do not roll over to the next month. If you reach the limit, only follow-up reminders to your customers pause. Quote, booking and invoice texts, and all your alerts and summaries, keep sending."
     },
     {
         id: 'support',
