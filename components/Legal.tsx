@@ -114,17 +114,19 @@ export const Privacy = () => (
         <P>When you send a quote, your customer's name, contact details, site address and the quote contents pass through the hosted engine and are stored there. You decide what to send and to whom. I hold that data to run the quoting, acceptance and booking-request functions for you.</P>
 
         <H2>3. Quote requests made on a tradie's website</H2>
-        <P>Some tradies put a TradeAnchor quote request form on their own website. If you fill one in, the tradie you are asking for a quote is the one collecting your information, and TradeAnchor holds it for them as their service provider. I use it only to run that tradie's quote request, and I do not use it to market to you.</P>
-        <P>What the form collects:</P>
+        <P>Some tradies put a TradeAnchor quote request form on their own website. If you fill one in, the tradie you are asking for a quote is the one collecting your information, and TradeAnchor holds it for them as their service provider. I use it only to run that tradie's quote request. I do not use it to market to you.</P>
+        <P>What you give the form:</P>
         <UL items={[
             'Your name and mobile number, and your email address if you add one.',
-            'The details of the job you want quoted, including your suburb or site address if you give it.',
-            'What happens to your request, for example whether it was quoted, accepted or declined, and how long that took.',
+            'Your suburb. The form does not ask for a street address. Your suburb is also saved as the site address in the tradie\'s customer list.',
+            'A description of the job, in a free text box of up to 1,000 characters. Please do not put anything sensitive in it.',
+            'An optional tick if you would like occasional offers from the tradie. It is saved as a yes or no. The tradie may send you offers only if you tick it.',
         ]} />
-        <P>Why: so the tradie can reply to you, send you a quote, and follow up if you go quiet. Your request and its outcome also feed the de-identified, aggregated statistics described in section 6, which never identify you.</P>
-        <P>Who handles it: your information passes through ClickSend (text messages), an email delivery service, Google Cloud (hosting, Sydney Australia) and Cloudflare (website delivery), on top of the tradie and me. Section 7 lists the other services we run on, and says that some of them process data outside Australia.</P>
+        <P>What is saved about your request: the website address the form was on, when it was received, the tradie's trade, and the status of your request. As the tradie works it, the record also holds the quote number and value, the value if you accept, the reason and an optional note if the quote is lost, how quickly the tradie responded and quoted, and when reminders were sent and how many. The form takes no photos. For spam limits, the last 9 digits of your mobile number are used as a daily counter key. Your IP address is used only in memory for rate limits and is not stored.</P>
+        <P>Why: so the tradie can reply to you, send you a quote, and follow up if you go quiet. The outcome of your request also feeds the de-identified, aggregated statistics described in section 6, which never identify you.</P>
+        <P>Who handles it: the tradie, and me. Cloudflare relays your submission to the backend (website delivery). It is stored on Google Cloud in Sydney, Australia. If you give an email address, a confirmation is sent by Google Workspace (Gmail) from quotes@tradeanchor.com.au. ClickSend (text messages) sees your name and mobile number in the text alert sent to the tradie, and sends any reminders. Section 7 lists the other services we run on, and says that some of them process data outside Australia. The form page itself has no analytics or advertising pixel. Its "Powered by TradeAnchor" link opens tradeanchor.com.au, which uses the Meta Pixel described in section 7.</P>
         <P>How long: {RETENTION}.</P>
-        <P>Opting out: reply STOP to any text from the tradie or from me and I stop sending texts to your number. I act on it straight away and in any case within five business days. To see, correct or delete what is held about your request, email {CONTACT_EMAIL}. Section 9 explains how.</P>
+        <P>Opting out: reply STOP to a text and the texts to your number stop. I act on it straight away and in any case within five business days. To see, correct or delete what is held about your request, contact us at {CONTACT_EMAIL} and ask. Section 9 explains how.</P>
 
         <H2>4. I do hold records</H2>
         <P>Quote data does not stay only in your Google account. It passes through and is stored on the backend I host, and I can see it. Your own copies also live in your Google account and stay there if this ends.</P>
