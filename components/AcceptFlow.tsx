@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { JobItem, QuoteTotals } from '../types';
 import { LoadingOrb } from './LoadingOrb';
+import { SmsBubble, bookedText } from './SmsBubble';
 
 interface AcceptFlowProps {
     items: JobItem[];
@@ -82,6 +83,17 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
         }
     }, [step]);
 
+    const bookedWhen = (() => {
+        const d = acceptDate ? new Date(acceptDate + 'T12:00:00') : new Date(Date.now() + 5 * 86400000);
+        const day = d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
+        let t = '9:00AM';
+        if (acceptTime) {
+            const [hh, mm] = acceptTime.split(':').map(Number);
+            t = `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')}${hh >= 12 ? 'PM' : 'AM'}`;
+        }
+        return `${day} at ${t}`;
+    })();
+
     const handleConfirmBooking = () => {
         if (!termsAccepted) {
             alert("Please accept the terms to proceed.");
@@ -118,7 +130,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                                 <div className="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
                                 <div className="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
                             </div>
-                            <div className="flex-1 bg-white py-1.5 px-3 rounded text-xs text-text-muted font-mono truncate">tradeanchor.com.au/quote/Q0004</div>
+                            <div className="flex-1 bg-white py-1.5 px-3 rounded text-xs text-text-muted font-mono truncate">quote.tradeanchor.com.au/q/k7m2x9pa</div>
                         </div>
 
                         {/* PDF Content */}
@@ -337,7 +349,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                                  {[
                                     { i: '💳', t: 'Deposit Paid', d: 'You get a text alert the moment your customer pays the deposit.', c: 'bg-orange-50 text-orange-500', delay: 'delay-[50ms]' },
                                     { i: '📅', t: 'Calendar Event Created', d: 'Job automatically added to your Google Calendar.', c: 'bg-blue-50 text-blue-600', delay: 'delay-[100ms]' },
-                                    { i: '📲', t: 'Confirmation SMS', d: 'Customer receives instant confirmation with invite link.', c: 'bg-green-50 text-green-700', delay: 'delay-[300ms]' },
+                                    { i: '📲', t: 'Confirmation SMS', d: 'Customer gets a short confirmation text with the day, time and your number.', c: 'bg-green-50 text-green-700', delay: 'delay-[300ms]' },
                                     { i: '✉️', t: 'Confirmation Email', d: 'Customer gets their booking details by email as well.', c: 'bg-sky-50 text-sky-500', delay: 'delay-[500ms]' },
                                     { i: '📊', t: 'Your Sheet Updated', d: 'Quote marked Accepted and the job added to your Jobs tab.', c: 'bg-orange-50 text-orange-500', delay: 'delay-[700ms]' }
                                 ].map((x, i) => (
@@ -349,6 +361,10 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+
+                            <div className="mt-4 flex justify-center animate-fade-in-up delay-[800ms]">
+                                <SmsBubble label="The confirmation text your customer gets" text={bookedText(customer.name || 'Your Business Name', customer.phone || '04XX XXX XXX', bookedWhen)} />
                             </div>
 
                             <div className="mt-6 pt-4 border-t border-dashed border-border text-center text-xs text-text-muted animate-fade-in-up delay-[900ms]">

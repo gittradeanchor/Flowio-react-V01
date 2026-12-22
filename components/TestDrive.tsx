@@ -4,6 +4,7 @@ import { JobItem, QuoteTotals } from '../types';
 import { AcceptFlow } from './AcceptFlow';
 import { getStoredAttribution, getOrCreateLeadId } from '../hooks/useAttribution';
 import { LoadingOrb } from './LoadingOrb';
+import { SmsBubble, quoteArrivalText } from './SmsBubble';
 
 // ---------------------------------------------------------------------------
 // QuoteSheet: the same real quote document at every width (scaled to fit via ScaledDocument below),
@@ -665,6 +666,10 @@ export const TestDrive = () => {
                                      <p className="text-text-muted text-sm mb-4 leading-relaxed">
                                         We've texted the real client <strong>'Accept Quote'</strong> link to your mobile.{formEmail ? <> The PDF is on its way to <strong>{formEmail}</strong> and usually lands within about a minute.</> : null}
                                      </p>
+
+                                     <div className="mb-4 flex justify-center">
+                                        <SmsBubble label="The text your customer gets (example)" text={quoteArrivalText(leadName || 'Your Business Name', formMobile || '04XX XXX XXX')} />
+                                     </div>
 
                                      <div className="flex flex-col gap-3">
                                         {/* Owner comments.md: "This person just gave me their mobile and
