@@ -22,8 +22,16 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
     // Internal Stages: 
     // 1: PDF Preview (Skipped for now)
     // 2: Accept Modal
-    // 3: Automation Success
-    const [step, setStep] = useState<1 | 2 | 3>(2);
+    // 3: Pay deposit (demo card, no real charge)
+    // 4: Automation Success
+    const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
+
+    // Demo deposit: 20% of the quote total, to the cent. The real amount is set per quote by the tradie.
+    const depositPct = 20;
+    const depositAmount = Math.round(totals.total * depositPct) / 100;
+    const balanceAmount = Math.round((totals.total - depositAmount) * 100) / 100;
+    const [payState, setPayState] = useState<'idle' | 'processing' | 'paid'>('idle');
+    const [receiptRef] = useState(() => 'D' + Math.floor(100000 + Math.random() * 900000));
     
     // Modal Inputs
     const [acceptDate, setAcceptDate] = useState('');
@@ -44,9 +52,9 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
         }
     }, [step]);
 
-    // Animation Logic for Step 3
+    // Animation Logic for Step 4
     useEffect(() => {
-        if (step === 3) {
+        if (step === 4) {
             setAnimStep(0);
             const seq = [
                 { t: 800, txt: "Booking your calendar...", p: 45 },
@@ -80,6 +88,12 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
             return;
         }
         setStep(3);
+    };
+
+    const handlePayDeposit = () => {
+        if (payState !== 'idle') return;
+        setPayState('processing');
+        window.setTimeout(() => setPayState('paid'), 1600);
     };
 
     return (
@@ -186,7 +200,8 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
 
                         <div className="bg-bg-off p-5 rounded-xl mb-6">
                             <div className="flex justify-between mb-2 text-sm"><span>Subtotal</span><span>${totals.subtotal.toFixed(2)}</span></div>
-                            <div className="flex justify-between font-bold text-lg border-t border-border pt-3 mt-2"><span>Total</span><span>${totals.total.toFixed(2)}</span></div>
+                            <div className="flex justify-between font-bold text-lg border-t border-border pt-3 mt-2"><span>Total (inc GST)</span><span>${totals.total.toFixed(2)}</span></div>
+                            <div className="flex justify-between text-sm text-navy font-semibold mt-3 bg-orange/10 border border-orange/20 rounded-lg px-3 py-2"><span>Deposit due now ({depositPct}%, demo)</span><span>${depositAmount.toFixed(2)}</span></div>
                         </div>
 
                         <div className="space-y-4 mb-6">
@@ -216,7 +231,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                             </div>
                         </div>
 
-                        <button onClick={handleConfirmBooking} className="w-full bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">Confirm & Book (Demo)</button>
+                        <button onClick={handleConfirmBooking} className="w-full bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">Accept and pay deposit</button>
 
                         {/* Trust line: the electrician's own details, not TradeAnchor's (Owner comments.md: "will my customer see your name?" should be no). No emoji — design system rule. */}
                         <div className="text-center text-xs text-text-muted bg-bg-off rounded-lg px-3 py-2.5 border border-border/50 mt-5">
@@ -226,12 +241,73 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                 </div>
             )}
 
-            {/* STEP 3: AUTOMATION SHOWCASE */}
+            {/* STEP 3: PAY DEPOSIT (DEMO) */}
             {step === 3 && (
+                <div className="animate-fade-in flex flex-col items-center">
+                    <div className="bg-white text-navy rounded-2xl shadow-2xl w-full max-w-[460px] p-6 md:p-8">
+                        <span className="inline-block bg-orange text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-3">DEMO MODE</span>
+                        {payState !== 'paid' ? (
+                            <>
+                                <h2 className="text-2xl font-black mb-1">Pay your deposit</h2>
+                                <p className="text-text-muted text-sm mb-5">{customer.name || 'Your tradie'} · Quote #Q0004</p>
+
+                                <div className="bg-bg-off rounded-xl p-4 mb-5 text-sm">
+                                    <div className="flex justify-between mb-1.5"><span>Quote total (inc GST)</span><span className="tabular-nums">${totals.total.toFixed(2)}</span></div>
+                                    <div className="flex justify-between mb-1.5"><span>Balance after deposit</span><span className="tabular-nums">${balanceAmount.toFixed(2)}</span></div>
+                                    <div className="flex justify-between font-extrabold text-lg border-t border-border pt-3 mt-2 text-navy"><span>Deposit due now</span><span className="tabular-nums">${depositAmount.toFixed(2)}</span></div>
+                                </div>
+
+                                <div className="space-y-3 mb-5">
+                                    <div>
+                                        <label className="block text-xs font-bold text-text-muted uppercase mb-1.5">Card number</label>
+                                        <div className="w-full p-3 border-2 border-border rounded-lg bg-bg-off text-navy tabular-nums tracking-wider">4242 4242 4242 4242</div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-xs font-bold text-text-muted uppercase mb-1.5">Expiry</label>
+                                            <div className="w-full p-3 border-2 border-border rounded-lg bg-bg-off text-navy tabular-nums">12 / 30</div>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-text-muted uppercase mb-1.5">CVC</label>
+                                            <div className="w-full p-3 border-2 border-border rounded-lg bg-bg-off text-navy tabular-nums">123</div>
+                                        </div>
+                                    </div>
+                                    <p className="text-xs text-text-muted">A demo card is filled in for you. Nothing real is charged.</p>
+                                </div>
+
+                                <button
+                                    onClick={handlePayDeposit}
+                                    disabled={payState === 'processing'}
+                                    className="w-full bg-orange hover:bg-orange-hover disabled:opacity-70 text-white py-4 rounded-xl font-bold text-base shadow-btn-primary transition-colors"
+                                >
+                                    {payState === 'processing' ? 'Processing...' : `Pay $${depositAmount.toFixed(2)} deposit (demo)`}
+                                </button>
+                                <p className="text-center text-xs text-text-muted mt-3">The balance is paid to {customer.name || 'your tradie'} when the job is done.</p>
+                            </>
+                        ) : (
+                            <div className="text-center">
+                                <div className="w-16 h-16 bg-green text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-4 shadow-lg">✓</div>
+                                <h2 className="text-2xl font-black mb-1">Deposit paid</h2>
+                                <p className="text-text-muted text-sm mb-5">Your job is locked in.</p>
+                                <div className="bg-bg-off rounded-xl p-4 text-sm text-left mb-5">
+                                    <div className="flex justify-between mb-1.5"><span>Deposit paid</span><span className="font-bold tabular-nums">${depositAmount.toFixed(2)}</span></div>
+                                    <div className="flex justify-between mb-1.5"><span>Balance due on completion</span><span className="tabular-nums">${balanceAmount.toFixed(2)}</span></div>
+                                    <div className="flex justify-between mb-1.5"><span>Quote</span><span>#Q0004</span></div>
+                                    <div className="flex justify-between"><span>Receipt</span><span>{receiptRef} · {auDate(0)}</span></div>
+                                </div>
+                                <button onClick={() => setStep(4)} className="w-full bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">See what the tradie gets</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* STEP 4: AUTOMATION SHOWCASE */}
+            {step === 4 && (
                 <div className="animate-fade-in min-h-[600px] flex flex-col justify-center">
                     <div className="text-center mb-10">
                         <div className="w-16 h-16 bg-green text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-5 shadow-lg">✓</div>
-                        <h2 className="text-[32px] font-black mb-2 tracking-normal">Booking Confirmed!</h2>
+                        <h2 className="text-[32px] font-black mb-2 tracking-normal">Deposit paid. Booking confirmed!</h2>
                         <p className="text-lg opacity-90">Here's what just happened automatically...</p>
                     </div>
 
@@ -259,6 +335,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
 
                             <div className="flex flex-col gap-2.5 text-left flex-1">
                                  {[
+                                    { i: '💳', t: 'Deposit Paid', d: 'You get a text alert the moment your customer pays the deposit.', c: 'bg-orange-50 text-orange-500', delay: 'delay-[50ms]' },
                                     { i: '📅', t: 'Calendar Event Created', d: 'Job automatically added to your Google Calendar.', c: 'bg-blue-50 text-blue-600', delay: 'delay-[100ms]' },
                                     { i: '📲', t: 'Confirmation SMS', d: 'Customer receives instant confirmation with invite link.', c: 'bg-green-50 text-green-700', delay: 'delay-[300ms]' },
                                     { i: '✉️', t: 'Confirmation Email', d: 'Customer gets their booking details by email as well.', c: 'bg-sky-50 text-sky-500', delay: 'delay-[500ms]' },
@@ -275,7 +352,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                             </div>
 
                             <div className="mt-6 pt-4 border-t border-dashed border-border text-center text-xs text-text-muted animate-fade-in-up delay-[900ms]">
-                                This is a demo. No deposit is taken here.
+                                This is a demo. No real card was charged.
                             </div>
                          </div>
                     </div>

@@ -21,6 +21,16 @@ const FAQS = [
         a: "Quotes carry your business name and logo, not mine."
     },
     {
+        id: 'deposit',
+        q: "How does the deposit work?",
+        a: "You choose whether to take a deposit on each quote. When it is on, your customer accepts, pays the deposit by card on their phone and picks a day. You get a text alert when it lands. The accept screen in the demo above shows exactly what they see."
+    },
+    {
+        id: 'website',
+        q: "Can customers request a quote from my website?",
+        a: "Yes. I can give you a quote request form to put on your own website. When someone fills it in, you get a text straight away and the request lands in your list, so you can quote it and chase it."
+    },
+    {
         id: 'app',
         q: "Does my customer need an app?",
         a: "No. They get a text and an email with a link. It opens on any phone, with no app, no account and no password."
