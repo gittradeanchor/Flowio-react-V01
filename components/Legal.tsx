@@ -113,25 +113,38 @@ export const Privacy = () => (
         <H2>2. What I collect about your customer</H2>
         <P>When you send a quote, your customer's name, contact details, site address and the quote contents pass through the hosted engine and are stored there. You decide what to send and to whom. I hold that data to run the quoting, acceptance and booking-request functions for you.</P>
 
-        <H2>3. I do hold records</H2>
+        <H2>3. Quote requests made on a tradie's website</H2>
+        <P>Some tradies put a TradeAnchor quote request form on their own website. If you fill one in, the tradie you are asking for a quote is the one collecting your information, and TradeAnchor holds it for them as their service provider. I use it only to run that tradie's quote request, and I do not use it to market to you.</P>
+        <P>What the form collects:</P>
+        <UL items={[
+            'Your name and mobile number, and your email address if you add one.',
+            'The details of the job you want quoted, including your suburb or site address if you give it.',
+            'What happens to your request, for example whether it was quoted, accepted or declined, and how long that took.',
+        ]} />
+        <P>Why: so the tradie can reply to you, send you a quote, and follow up if you go quiet. Your request and its outcome also feed the de-identified, aggregated statistics described in section 6, which never identify you.</P>
+        <P>Who handles it: your information passes through ClickSend (text messages), an email delivery service, Google Cloud (hosting, Sydney Australia) and Cloudflare (website delivery), on top of the tradie and me. Section 7 lists the other services we run on, and says that some of them process data outside Australia.</P>
+        <P>How long: {RETENTION}.</P>
+        <P>Opting out: reply STOP to any text from the tradie or from me and I stop sending texts to your number. I act on it straight away and in any case within five business days. To see, correct or delete what is held about your request, email {CONTACT_EMAIL}. Section 9 explains how.</P>
+
+        <H2>4. I do hold records</H2>
         <P>Quote data does not stay only in your Google account. It passes through and is stored on the backend I host, and I can see it. Your own copies also live in your Google account and stay there if this ends.</P>
 
-        <H2>4. Google access</H2>
+        <H2>5. Google access</H2>
         <P>The Google permission requested is limited to the files this workflow creates and opens. I do not request access to your whole Drive and I do not request any permission that would let me read your email. My use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. It is not sold, not used for advertising and not used to train generalised AI models.</P>
 
-        <H2>5. Why I hold it, and for how long</H2>
+        <H2>6. Why I hold it, and for how long</H2>
         <P>Your contact details are held so I can reply to you, run the call, install the workflow and support it. Quote data is held so the quoting, acceptance and booking-request functions work.</P>
         <P>I also use de-identified, aggregated quoting and pricing information (for example typical prices for common jobs, and how long quotes take to be accepted) to run and improve the service and to show you benchmarks. It never identifies you or your customers.</P>
         <P>Retention: {RETENTION}.</P>
 
-        <H2>6. Who else can see it</H2>
+        <H2>7. Who else can see it</H2>
         <P>Nobody buys it and nobody rents it. It is handled by the services this site and the workflow run on: Google (Sheets, Drive, Calendar, Apps Script), Make (automation), ClickSend (text messages), Stripe (payments), Google Cloud (hosting, Sydney Australia), Calendly (call booking), Meta (Meta Pixel, advertising measurement, see below) and Cloudflare (website delivery). Some of these process data outside Australia. Make, for example, runs in the United States.</P>
         <P>This site uses the Meta Pixel, which places a cookie in your browser and tells me, in aggregate, whether someone who saw an ad on Facebook or Instagram went on to try the demo, book a call, or request the audit, so I can tell whether that advertising is working. It does not give me your name, email or phone number by itself. You can block or clear this cookie in your browser at any time without breaking the site. This use is disclosed under the Australian Privacy Act 1988 (Cth).</P>
 
-        <H2>7. Messages you receive from me</H2>
+        <H2>8. Messages you receive from me</H2>
         <P>Marketing messages identify me and include a way to opt out. If you ask me to stop contacting you, I stop within five business days and keep only what I need to honour that request.</P>
 
-        <H2>8. Getting a copy, correcting it, or having it deleted</H2>
+        <H2>9. Getting a copy, correcting it, or having it deleted</H2>
         <P>Email {CONTACT_EMAIL} and I will give you a copy of what I hold about you, correct it, or delete it, except where I must keep it. If you are unhappy with how I handled that, you can complain to the Office of the Australian Information Commissioner.</P>
     </Shell>
 );
