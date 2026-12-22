@@ -98,7 +98,7 @@ const LandingPage = () => {
                 <TestDrive />
                 <SocialProofBar />
                 {/* Parked (20 Sept 2026), one line each to restore:
-                    <TechStack />  — image shows a Stripe logo; deposits are not live. Re-cut the image first.
+                    <TechStack />  — image shows a Stripe logo. Card deposits are live now, but re-cut the image to match the TradeAnchor look first.
                     <QuotingAudit /> — 2nd ask on the page (audit B5.1), no consent box, and its leads feed the Marketing
                                        Engine whose templates still carry banned claims (checklist 0.9 / 0.10). */}
                 <Benefits />

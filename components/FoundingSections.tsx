@@ -80,7 +80,8 @@ const CUSTOMER = [
 const YOU = [
     'Quotes sent by text and email in one click, straight from your Sheet',
     'Every quote saved as a branded PDF in your Google Drive',
-    'An alert the second a quote is accepted, with the job dropped into your Google Calendar',
+    'An alert the second a quote is accepted and another when the deposit is paid, with the job dropped into your Google Calendar',
+    'A quote request form for your own website. You get a text the moment someone fills it in',
     'Confirm the booking from your phone',
     'A jobs tab that shows where every quote is at',
     'Unlimited users: your partner, your apprentice and your office all get it at the same price',
@@ -111,7 +112,7 @@ export const Included = () => (
                 <span className="shrink-0 self-start text-[11px] uppercase tracking-[0.12em] font-bold bg-navy text-white px-2.5 py-1 rounded">Shipping next</span>
                 <div>
                     <h3 className="text-xl font-extrabold text-navy mb-2">Chaser: get paid for the quotes that go quiet. Free for founders.</h3>
-                    <p className="text-[15px] text-text-muted leading-relaxed">If a third of your quotes go quiet, that's a third of your pipeline gone without anyone saying no. Chaser follows up every unanswered quote automatically, by text and then by call, from your business, until the customer answers. One extra switchboard a month pays for the year. It's the first founder feature to ship, and it's free for founders.</p>
+                    <p className="text-[15px] text-text-muted leading-relaxed">If a third of your quotes go quiet, that's a third of your pipeline gone without anyone saying no. Chaser follows up every unanswered quote automatically, by text, on a set schedule, until the customer answers or opts out. One extra switchboard a month pays for the year. It's the first founder feature to ship, and it's free for founders.</p>
                 </div>
             </div>
         </div>
