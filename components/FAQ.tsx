@@ -46,11 +46,6 @@ const FAQS = [
         a: "Card at signup. Your 30-day free trial starts when you go live and your card is charged automatically on day 31. I text and email you on day 25 with the date, the amount and how to cancel. Cancel before day 31 and you are not charged. Cancel any time, effective at the end of the period you've already paid for."
     },
     {
-        id: 'texts',
-        q: "How many texts are included?",
-        a: "600 text parts a month, included in the $149. A text part is one SMS segment of up to 160 characters, and a typical quote text is 1 or 2 parts. I text you when you reach 80 percent used. You can top up at 15c a part, ex GST, by a link from your panel. Unused parts do not roll over to the next month. If you reach the limit, only follow-up reminders to your customers pause. Quote, booking and invoice texts, and all your alerts and summaries, keep sending."
-    },
-    {
         id: 'support',
         q: "What if something breaks?",
         a: "Text me if anything breaks. I reply within 4 business hours. Anything stopping quotes or deposits gets fixed the same business day, and everything else within 2 business days. That is included for as long as you're on TradeAnchor. Breaks means sending, the Accept page, deposits and booking. Up to 2 changes a month to your price list or templates are included. More than that is paid work."
