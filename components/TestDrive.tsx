@@ -213,6 +213,7 @@ export const TestDrive = () => {
     const [smsSending, setSmsSending] = useState(false);
     const [consent, setConsent] = useState(false);
     const [submitError, setSubmitError] = useState('');
+    const [showMoreFields, setShowMoreFields] = useState(false); // mobile: business name, trade and email start collapsed
 
     // Derived Totals
     const calculateTotals = (currentItems: JobItem[]): QuoteTotals => {
@@ -387,7 +388,7 @@ export const TestDrive = () => {
     };
 
     return (
-        <section id="test-drive" ref={sectionRef} className="py-16 md:py-24 bg-navy text-white overflow-hidden relative transition-all min-h-[700px]">
+        <section id="test-drive" ref={sectionRef} className="py-8 md:py-24 bg-navy text-white overflow-hidden relative transition-all min-h-[700px]">
             <div className="container mx-auto px-5 max-w-[1100px]">
                 
                 {/* RENDER ACCEPT FLOW IF ACTIVE */}
@@ -559,7 +560,7 @@ export const TestDrive = () => {
                         {stage === 'gate' && (
                             <div className="animate-fade-in grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-6 md:gap-10 items-start max-w-[1040px] mx-auto">
 
-                                <div>
+                                <div className="order-2 md:order-none">
                                     <div className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2">Your quote, as your customer sees it</div>
                                     <QuoteSheet items={items} totals={totals} businessName={leadName} />
                                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3">
@@ -567,13 +568,31 @@ export const TestDrive = () => {
                                     </div>
                                 </div>
 
-                                <div className="bg-white rounded-md shadow-2xl p-5 md:p-6 text-navy border border-border animate-fade-in-up">
-                                    <h3 className="text-xl font-black leading-tight mb-1">Send this quote to yourself to experience what your client will see</h3>
-                                    <p className="text-text-muted text-sm leading-relaxed mb-4">
-                                        You get a text with an accept link, and the PDF by email if you add one. Or skip it. Your quote is yours to look at either way.
+                                <div className="order-1 md:order-none bg-white rounded-md shadow-2xl p-5 md:p-6 text-navy border border-border animate-fade-in-up">
+                                    <div className="flex items-center gap-3 mb-3">
+                                        <div className="w-9 h-9 shrink-0 bg-green text-white rounded-full flex items-center justify-center text-lg font-bold">✓</div>
+                                        <div>
+                                            <h3 className="text-xl font-black leading-tight">Your quote is ready</h3>
+                                            <p className="text-sm text-text-muted tabular-nums">${totals.total.toFixed(2)} inc GST</p>
+                                        </div>
+                                    </div>
+                                    <p className="text-navy text-[15px] font-semibold leading-snug mb-4">
+                                        Get it as a text on your phone, with the Accept button your customer sees.
                                     </p>
 
                                     <form onSubmit={handleGateSubmit} className="flex flex-col gap-3">
+                                        <div>
+                                            <label className="font-semibold text-xs block mb-1 text-navy">Mobile <span className="font-normal text-text-muted">(we text your quote here)</span></label>
+                                            <input
+                                                type="tel" placeholder="04xx xxx xxx"
+                                                className="w-full bg-bg-off border border-border p-3 rounded-lg text-base focus:border-orange outline-none"
+                                                value={formMobile} onChange={(e) => setFormMobile(e.target.value)}
+                                            />
+                                        </div>
+                                        <button type="button" onClick={() => setShowMoreFields(v => !v)} className="md:hidden text-left min-h-[44px] text-sm font-semibold text-navy underline underline-offset-4">
+                                            {showMoreFields ? 'Hide business name, trade and email' : 'Add business name, trade or email (optional)'}
+                                        </button>
+                                        <div className={`${showMoreFields ? 'flex' : 'hidden'} md:flex flex-col gap-3`}>
                                         <div className="grid grid-cols-2 gap-3">
                                             <div>
                                                 {/* Was "Name" - Owner comments.md Tier 2 #10: the demo quote,
@@ -603,20 +622,14 @@ export const TestDrive = () => {
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="font-semibold text-xs block mb-1 text-navy">Mobile <span className="font-normal text-text-muted">(required to send)</span></label>
-                                            <input
-                                                type="tel" placeholder="04xx xxx xxx"
-                                                className="w-full bg-bg-off border border-border p-3 rounded-lg text-base focus:border-orange outline-none"
-                                                value={formMobile} onChange={(e) => setFormMobile(e.target.value)}
-                                            />
-                                        </div>
-                                        <div>
                                             <label className="font-semibold text-xs block mb-1 text-navy">Email <span className="font-normal text-text-muted">(optional, for the PDF)</span></label>
                                             <input
                                                 type="email" placeholder="you@example.com.au"
                                                 className="w-full bg-bg-off border border-border p-3 rounded-lg text-base focus:border-orange outline-none"
                                                 value={formEmail} onChange={(e) => setFormEmail(e.target.value)}
                                             />
+                                        </div>
+
                                         </div>
 
                                         {/* Consent (audit A4.1). Privacy link points at the new /privacy page. */}
