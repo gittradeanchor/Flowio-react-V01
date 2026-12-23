@@ -72,19 +72,25 @@ export const HowItWorks = () => (
 
 // Everything you get + Chaser
 const CUSTOMER = [
-    'A text and an email from your business, with a branded PDF quote',
+    'A text and an email from your business, with your branded quote',
     'One big Accept button on their phone. No app, no account, no password',
-    'They pay your deposit on their phone',
+    'They pay your deposit by card on their phone',
     'They pick a day and a morning or afternoon slot',
+    'A booking confirmation by text and email',
+    'An invoice by text and email with a pay link, when the job is done',
+    'A quote request form on your website that answers them straight away',
 ];
 const YOU = [
-    'Quotes sent by text and email in one click, straight from your Sheet',
-    'Every quote saved as a branded PDF in your Google Drive',
-    'An alert the second a quote is accepted and another when the deposit is paid, with the job dropped into your Google Calendar',
-    'A quote request form for your own website. You get a text the moment someone fills it in',
-    'Confirm the booking from your phone',
-    'A jobs tab that shows where every quote is at',
-    'Unlimited users: your partner, your apprentice and your office all get it at the same price',
+    'The TradeAnchor panel inside your Google Sheet: quote, jobs, prices and settings in one place',
+    'Quotes sent by text and email in one tap, saved as a branded PDF in your Google Drive',
+    'Website quote requests by text the second they arrive, listed in your panel',
+    'Chaser: reminders for quiet quotes, unpaid deposits, unpicked times and unpaid invoices',
+    'Alerts when a quote is accepted and when a time is requested. Confirm from your phone',
+    'Bookings in your Google Calendar',
+    'Invoices from any job, with any deposit already paid taken off',
+    'A daily summary text of the quotes waiting on an answer',
+    '600 text parts a month included',
+    'Unlimited users: your partner, your apprentice and your office',
     'Your price list built for you, plus Dead Quote Revival',
 ];
 
@@ -107,13 +113,8 @@ export const Included = () => (
                     </div>
                 ))}
             </div>
-
-            <div className="mt-6 bg-orange/5 border border-orange/20 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row gap-4 md:items-start">
-                <span className="shrink-0 self-start text-[11px] uppercase tracking-[0.12em] font-bold bg-navy text-white px-2.5 py-1 rounded">Shipping next</span>
-                <div>
-                    <h3 className="text-xl font-extrabold text-navy mb-2">Chaser: get paid for the quotes that go quiet. Free for founders.</h3>
-                    <p className="text-[15px] text-text-muted leading-relaxed">If a third of your quotes go quiet, that's a third of your pipeline gone without anyone saying no. Chaser follows up every unanswered quote automatically, by text, on a set schedule, until the customer answers or opts out. One extra switchboard a month pays for the year. It's the first founder feature to ship, and it's free for founders.</p>
-                </div>
+            <div className="text-center mt-8">
+                <a href="#offer" className="inline-flex items-center justify-center min-h-[52px] px-7 bg-orange hover:bg-orange-hover text-white rounded-xl font-bold text-base shadow-btn-primary">All of it for $149 a month ex GST <span className="ml-2 text-2xl leading-[0] pb-1">&#9656;</span></a>
             </div>
         </div>
     </section>

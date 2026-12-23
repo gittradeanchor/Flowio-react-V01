@@ -51,8 +51,8 @@ export const Pilot = () => (
             </ol>
 
             <div className="bg-white border border-border rounded-md p-5 mt-8">
-                <div className="font-black">Shipping next</div>
-                <p className="mt-2 text-[15px] leading-relaxed text-text-muted">Chaser follows up quotes that go quiet, by text, on a set schedule. It is not live yet. It is free for founders when it ships.</p>
+                <div className="font-black">Included for founders</div>
+                <p className="mt-2 text-[15px] leading-relaxed text-text-muted">Website quote requests that text you the moment they arrive, and Chaser, which follows up quiet quotes, unpaid deposits and unpaid invoices by text on a set schedule.</p>
             </div>
 
             <p className="text-sm text-text-muted mt-8">Questions? <a className="underline" href="mailto:hello@tradeanchor.com.au">hello@tradeanchor.com.au</a></p>

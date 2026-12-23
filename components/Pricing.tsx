@@ -66,12 +66,14 @@ const OfferCard = () => (
             <Item><strong>Locked for life</strong> while you stay on</Item>
             <Item><strong>No setup fee</strong>, and your first 30 days are free</Item>
             <Item><strong>10 spots only</strong>, with a maximum of 2 per council area</Item>
+            <Item><strong>Everything included:</strong> the panel, website quote requests, Chaser, deposits, bookings and invoices</Item>
+            <Item><strong>600 text parts a month included.</strong> Need more? Top up at 15c a part, ex GST</Item>
         </ul>
 
         <p className="text-sm text-navy font-medium leading-snug bg-orange/5 border border-orange/20 rounded-lg p-3 mb-4">Card at signup. Your 30-day free trial starts when you go live and your card is charged automatically on day 31. I text and email you on day 25 with the date, the amount and how to cancel. Cancel before day 31 and you are not charged.</p>
 
         <p className="text-xs text-text-muted leading-snug border-l-2 border-orange/30 pl-3">
-            After the founding 10: $490 setup plus $249 a month. All prices ex GST. Locked for life means your price is fixed while you stay subscribed, and ends if you cancel.
+            After the founding 10: $490 setup plus $249 a month. All prices ex GST. Locked for life means your price is fixed while you stay subscribed, and ends if you cancel. A text part is one SMS segment of up to 160 characters. A typical quote text is 1 part.
         </p>
     </>
 );
@@ -179,9 +181,14 @@ export const Pricing = () => {
 
                     <div className="flex justify-center gap-5 flex-wrap flex-col items-center">
                         {SMS_HREF ? (
-                            <a href={SMS_HREF} className="bg-white text-navy px-8 py-4 rounded-xl font-bold text-lg shadow-btn-white hover:bg-bg-off transition-colors">
-                                Text your quote to {SMS_DISPLAY}
-                            </a>
+                            <>
+                                <a href={SMS_HREF} className="md:hidden bg-white text-navy px-8 py-4 rounded-xl font-bold text-lg shadow-btn-white hover:bg-bg-off transition-colors">
+                                    Text your quote to {SMS_DISPLAY}
+                                </a>
+                                <div className="hidden md:block bg-white text-navy px-8 py-4 rounded-xl font-bold text-lg shadow-btn-white">
+                                    Text your quote to {SMS_DISPLAY} from your phone
+                                </div>
+                            </>
                         ) : (
                             <a href="#test-drive" className="bg-white text-navy px-8 py-4 rounded-xl font-bold text-lg shadow-btn-white hover:bg-bg-off transition-colors">
                                 Try the 1-minute demo <span className="ml-1">&#9656;</span>

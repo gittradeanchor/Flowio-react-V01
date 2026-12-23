@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Hero } from './components/Hero';
 import Preinstall from './components/Preinstall';
 import { TechStack } from './components/TechStack';
-import { Benefits } from './components/Benefits';
+import { Journey, WebsiteFormSection, PanelTour, ChaserSection } from './components/SalesSections';
 import { TestDrive } from './components/TestDrive';
 import { LogicSection } from './components/LogicSection';
 import { Pricing } from './components/Pricing';
@@ -32,6 +32,19 @@ const App = () => {
 
     // RENDER: BOOKING CONFIRMED PAGE
     const path = (currentPath || "").replace(/\/+$/, "") || "/";
+
+    // One title per page, so tabs, bookmarks and shared links say what the page is.
+    useEffect(() => {
+        const titles: Record<string, string> = {
+            '/terms': 'Terms of Service | TradeAnchor',
+            '/privacy': 'Privacy notice | TradeAnchor',
+            '/refund': 'Guarantees and refunds | TradeAnchor',
+            '/pilot': 'Your founding spot: next steps | TradeAnchor',
+            '/onboarding/preinstall': 'Setup form | TradeAnchor',
+            '/booking-confirmed': 'Call booked | TradeAnchor',
+        };
+        document.title = titles[path] || 'TradeAnchor | Paid before you pick up the tools';
+    }, [path]);
     
     if (path === "/booking-confirmed") return <BookingConfirmed />;
     if (path === "/onboarding/preinstall") return <Preinstall />;
@@ -95,13 +108,15 @@ const LandingPage = () => {
             
             <main>
                 <Hero />
-                <TestDrive />
                 <SocialProofBar />
+                <Journey />
+                <TestDrive />
+                <WebsiteFormSection />
+                <PanelTour />
+                <ChaserSection />
                 {/* Parked (20 Sept 2026), one line each to restore:
-                    <TechStack />  — image shows a Stripe logo. Card deposits are live now, but re-cut the image to match the TradeAnchor look first.
-                    <QuotingAudit /> — 2nd ask on the page (audit B5.1), no consent box, and its leads feed the Marketing
-                                       Engine whose templates still carry banned claims (checklist 0.9 / 0.10). */}
-                <Benefits />
+                    <TechStack />  — image shows a Stripe logo. Re-cut the image to match the TradeAnchor look first.
+                    <QuotingAudit /> — 2nd ask on the page (audit B5.1), no consent box. */}
                 <DeadQuoteRevival />
                 <HowItWorks />
                 <Included />
