@@ -1,4 +1,4 @@
-# flowio.tradeanchor.com.au
+# tradeanchor.com.au
 # Lead-gen landing page for TradeAnchor's Flowio product.
 #
 # Strategy, not just defaults:
@@ -50,4 +50,4 @@ Disallow: /
 User-agent: Amazonbot
 Disallow: /
 
-Sitemap: https://flowio.tradeanchor.com.au/sitemap.xml
+Sitemap: https://tradeanchor.com.au/sitemap.xml
