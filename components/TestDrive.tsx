@@ -45,7 +45,8 @@ const ScaledDocument = ({ children }: { children: React.ReactNode }) => {
     useLayoutEffect(() => {
         const measure = () => {
             if (!outerRef.current || !innerRef.current) return;
-            setScale(outerRef.current.offsetWidth / QUOTE_DOC_WIDTH);
+            // Never enlarge past the natural size (the comment above promised this, the code didn't).
+            setScale(Math.min(1, outerRef.current.offsetWidth / QUOTE_DOC_WIDTH));
             setNaturalHeight(innerRef.current.offsetHeight);
         };
         measure();
@@ -56,9 +57,11 @@ const ScaledDocument = ({ children }: { children: React.ReactNode }) => {
     }, [children]);
 
     return (
-        <div ref={outerRef} style={{ width: '100%', height: naturalHeight ? naturalHeight * scale : undefined, overflow: 'hidden' }}>
-            <div ref={innerRef} style={{ width: QUOTE_DOC_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-                {children}
+        <div ref={outerRef} style={{ width: '100%' }}>
+            <div style={{ width: QUOTE_DOC_WIDTH * scale, height: naturalHeight ? naturalHeight * scale : undefined, margin: '0 auto', overflow: 'hidden' }}>
+                <div ref={innerRef} style={{ width: QUOTE_DOC_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+                    {children}
+                </div>
             </div>
         </div>
     );
