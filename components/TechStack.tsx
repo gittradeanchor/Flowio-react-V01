@@ -24,7 +24,7 @@ export const TechStack = () => {
                 />
                 
                 {/* Fallback Placeholder */}
-                <div className="hidden w-full h-20 md:h-28 border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-slate-400 gap-1 mx-auto">
+                <div className="hidden w-full h-20 md:h-28 border-2 border-dashed border-border-strong bg-bg-off flex flex-col items-center justify-center text-text-muted gap-1 mx-auto">
                     <span className="font-mono text-xs md:text-sm">Upload image to: /public/images/tech-stack.png</span>
                 </div>
             </div>

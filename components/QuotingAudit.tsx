@@ -72,7 +72,7 @@ export const QuotingAudit = () => {
 
     if (isSubmitted) {
         return (
-            <section className="py-16 md:py-24 bg-gradient-to-b from-slate-50 to-white">
+            <section className="py-16 md:py-24 bg-gradient-to-b from-bg-off to-white">
                 <div className="container mx-auto px-5 max-w-[600px] text-center">
                     <div className="bg-white rounded-3xl border border-border shadow-lg p-10">
                         <div className="text-5xl mb-4">📧</div>
@@ -92,7 +92,7 @@ export const QuotingAudit = () => {
     }
 
     return (
-        <section className="py-16 md:py-24 bg-gradient-to-b from-slate-50 to-white">
+        <section className="py-16 md:py-24 bg-gradient-to-b from-bg-off to-white">
             <div className="container mx-auto px-5 max-w-[1000px]">
                 <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-center">
                     {/* Left: Value prop */}

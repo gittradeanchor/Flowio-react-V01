@@ -301,18 +301,18 @@ export default function Preinstall() {
   if (isSubmitted) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6" style={{ background: BG, fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" }}>
-        <div className="w-full max-w-xl bg-white rounded-2xl border border-gray-200 shadow-[0_12px_40px_rgba(17,24,39,0.10)] p-8 text-center">
+        <div className="w-full max-w-xl bg-white rounded-2xl border border-border shadow-[0_12px_40px_rgba(17,24,39,0.10)] p-8 text-center">
           <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-white text-2xl font-black" style={{ background: BRAND }}>
             ✓
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold text-gray-900">All good, received.</h1>
-          <p className="mt-2 text-sm text-gray-600">
+          <h1 className="mt-4 text-2xl font-extrabold text-navy">All good, received.</h1>
+          <p className="mt-2 text-sm text-text-muted">
             Your setup details are with TradeAnchor. We will use them to prepare your install inside your Google Workspace.
           </p>
 
-          <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 text-left">
-            <div className="text-xs font-extrabold text-gray-500 uppercase tracking-wider">What happens next</div>
-            <ul className="mt-2 text-sm text-gray-700 list-disc pl-5 space-y-1">
+          <div className="mt-6 rounded-xl border border-border bg-bg-off p-4 text-left">
+            <div className="text-xs font-extrabold text-text-muted uppercase tracking-wider">What happens next</div>
+            <ul className="mt-2 text-sm text-text-muted list-disc pl-5 space-y-1">
               <li>We check your details and price list</li>
               <li>We call you for a quick check (about 10 minutes)</li>
               <li>We confirm your install time</li>
@@ -328,7 +328,7 @@ export default function Preinstall() {
             Done
           </button>
 
-          <p className="mt-3 text-xs text-gray-500">
+          <p className="mt-3 text-xs text-text-muted">
             If this tab doesn’t close, you can just leave it.
           </p>
         </div>
@@ -336,28 +336,28 @@ export default function Preinstall() {
     );
   }
 
-  const inputClass = "mt-1 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm focus:outline-none";
-  const labelClass = "text-xs font-extrabold text-gray-600 uppercase tracking-wider";
+  const inputClass = "mt-1 w-full rounded-lg border border-border-strong bg-bg-off px-3 py-2 text-sm focus:outline-none";
+  const labelClass = "text-xs font-extrabold text-text-muted uppercase tracking-wider";
 
   return (
     <div className="min-h-screen" style={{ background: BG, fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" }}>
       {/* Sticky Header */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-border">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900">TradeAnchor Setup Form</h1>
-            <p className="text-xs sm:text-sm text-gray-500">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy">TradeAnchor Setup Form</h1>
+            <p className="text-xs sm:text-sm text-text-muted">
               Fill this once. We install TradeAnchor in your Google Workspace so you can start quoting the same day.
             </p>
           </div>
 
           <div className="min-w-[160px] text-right">
-            <div className="text-xs text-gray-500 font-bold uppercase tracking-wider">Required</div>
+            <div className="text-xs text-text-muted font-bold uppercase tracking-wider">Required</div>
             <div className="flex items-center justify-end gap-3 mt-1">
               <div className="text-lg font-extrabold" style={{ color: BRAND }}>
                 {essentialsPct}%
               </div>
-              <div className="w-28 h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-28 h-2 bg-border rounded-full overflow-hidden">
                 <div className="h-full transition-all duration-300" style={{ width: `${essentialsPct}%`, background: BRAND }} />
               </div>
             </div>
@@ -370,8 +370,8 @@ export default function Preinstall() {
         <section className="p-6 bg-white rounded-[14px] shadow-[0_6px_20px_rgba(17,24,39,0.06)]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h2 className="text-lg font-extrabold text-gray-900">What this does (10 seconds)</h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <h2 className="text-lg font-extrabold text-navy">What this does (10 seconds)</h2>
+              <p className="text-sm text-text-muted mt-1">
                 You give us the basics. We install TradeAnchor inside YOUR Google Workspace so you can send a quote → customer accepts → job gets booked.
               </p>
             </div>
@@ -379,7 +379,7 @@ export default function Preinstall() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-semibold text-sm"
+                className="px-4 py-2 rounded-lg border border-border-strong bg-white hover:bg-bg-off font-semibold text-sm"
               >
                 Clear
               </button>
@@ -399,10 +399,10 @@ export default function Preinstall() {
           <section className="p-6 bg-white rounded-[14px] shadow-[0_6px_20px_rgba(17,24,39,0.06)] border-l-4" style={{ borderLeftColor: BRAND }}>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-extrabold text-gray-900">Your business (required)</h3>
-                <p className="text-sm text-gray-600">These go straight onto your quotes and set up your account.</p>
+                <h3 className="text-lg font-extrabold text-navy">Your business (required)</h3>
+                <p className="text-sm text-text-muted">These go straight onto your quotes and set up your account.</p>
               </div>
-              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">~ 2 minutes</span>
+              <span className="text-xs font-bold text-text-muted uppercase tracking-wider">~ 2 minutes</span>
             </div>
 
             <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -468,11 +468,11 @@ export default function Preinstall() {
                 </select>
               </div>
 
-              <div className="md:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <div className="md:col-span-2 rounded-lg border border-border bg-bg-off p-3">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input name="confirm_access" type="checkbox" checked={form.confirm_access} onChange={updateCheckbox} className="mt-1 h-5 w-5" style={{ accentColor: BRAND }} />
                   <div>
-                    <div className="font-extrabold text-gray-900 text-sm">
+                    <div className="font-extrabold text-navy text-sm">
                       <span className="text-red-500">*</span> I can sign in to Google Sheets, Drive and Calendar with the account above.
                     </div>
                   </div>
@@ -495,19 +495,19 @@ export default function Preinstall() {
           </section>
 
           {/* PRICE LIST */}
-          <section className="p-6 bg-white rounded-[14px] shadow-[0_6px_20px_rgba(17,24,39,0.06)] border-l-4 border-gray-600">
+          <section className="p-6 bg-white rounded-[14px] shadow-[0_6px_20px_rgba(17,24,39,0.06)] border-l-4 border-navy">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-extrabold text-gray-900">Price list (required)</h3>
-                <p className="text-sm text-gray-600">Paste your items, or share a link. Pasting is fastest.</p>
+                <h3 className="text-lg font-extrabold text-navy">Price list (required)</h3>
+                <p className="text-sm text-text-muted">Paste your items, or share a link. Pasting is fastest.</p>
               </div>
-              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">~ 3 minutes</span>
+              <span className="text-xs font-bold text-text-muted uppercase tracking-wider">~ 3 minutes</span>
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-4">
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-                <div className="font-extrabold text-gray-900 text-sm">Option A: paste items</div>
-                <p className="text-xs text-gray-600 mt-1">
+              <div className="rounded-lg border border-border bg-bg-off p-4">
+                <div className="font-extrabold text-navy text-sm">Option A: paste items</div>
+                <p className="text-xs text-text-muted mt-1">
                   One per line. Format: <span className="font-mono">Code, Name, {priceLabel}</span>
                 </p>
 
@@ -516,16 +516,16 @@ export default function Preinstall() {
                   rows={6}
                   value={form.pricebook_text}
                   onChange={updateText}
-                  className="mt-3 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none"
+                  className="mt-3 w-full rounded-lg border border-border-strong bg-white px-3 py-2 text-sm focus:outline-none"
                   placeholder={`ELEC-001, Call-out, 120\nELEC-002, Power point supply and install, 165\nGEN-002, Labour (per hour), 110`}
                 />
               </div>
 
-              <div className="text-center text-xs font-extrabold text-gray-400">OR</div>
+              <div className="text-center text-xs font-extrabold text-text-muted">OR</div>
 
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-                <div className="font-extrabold text-gray-900 text-sm">Option B: share a link</div>
-                <p className="text-xs text-gray-600 mt-1">Google Sheet, Drive or Dropbox link. Make sure anyone with the link can view it.</p>
+              <div className="rounded-lg border border-border bg-bg-off p-4">
+                <div className="font-extrabold text-navy text-sm">Option B: share a link</div>
+                <p className="text-xs text-text-muted mt-1">Google Sheet, Drive or Dropbox link. Make sure anyone with the link can view it.</p>
                 <label className="mt-3 block">
                   <span className={labelClass}>Price list link</span>
                   <input name="pricebook_sheet_link" type="url" value={form.pricebook_sheet_link} onChange={updateText} className={inputClass} placeholder="https://docs.google.com/spreadsheets/d/..." />
@@ -546,8 +546,8 @@ export default function Preinstall() {
               <summary className="cursor-pointer select-none">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-lg font-extrabold text-gray-900">Optional (helps us install faster)</h3>
-                    <p className="text-sm text-gray-600">Skip anything you like. We confirm the rest on the phone.</p>
+                    <h3 className="text-lg font-extrabold text-navy">Optional (helps us install faster)</h3>
+                    <p className="text-sm text-text-muted">Skip anything you like. We confirm the rest on the phone.</p>
                   </div>
                   <span className="text-sm font-extrabold" style={{ color: BRAND }}>
                     Expand
@@ -609,7 +609,7 @@ export default function Preinstall() {
                 <div className="md:col-span-2">
                   <label className={labelClass}>Logo link (public image)</label>
                   <input name="logo_link" type="url" value={form.logo_link} onChange={updateText} className={inputClass} placeholder="https://yourwebsite.com.au/logo.png" />
-                  <p className="mt-1 text-xs text-gray-500">A link to a PNG or JPG that opens without signing in. A Google Drive link will not work. No logo? Leave it blank and we will sort it on the call.</p>
+                  <p className="mt-1 text-xs text-text-muted">A link to a PNG or JPG that opens without signing in. A Google Drive link will not work. No logo? Leave it blank and we will sort it on the call.</p>
                 </div>
 
                 <div className="md:col-span-2">
@@ -624,8 +624,8 @@ export default function Preinstall() {
           <section className="p-6 bg-white rounded-[14px] shadow-[0_6px_20px_rgba(17,24,39,0.06)]">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h3 className="text-lg font-extrabold text-gray-900">Submit</h3>
-                <p className="text-sm text-gray-600">This sends your info straight to TradeAnchor.</p>
+                <h3 className="text-lg font-extrabold text-navy">Submit</h3>
+                <p className="text-sm text-text-muted">This sends your info straight to TradeAnchor.</p>
               </div>
 
               <button
@@ -638,7 +638,7 @@ export default function Preinstall() {
               </button>
             </div>
 
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-xs text-text-muted">
               We use these details only to set up your TradeAnchor account and send you job alerts. See our <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a>.
             </p>
 
@@ -650,7 +650,7 @@ export default function Preinstall() {
           </section>
         </form>
 
-        <footer className="py-6 text-center text-xs text-gray-500">
+        <footer className="py-6 text-center text-xs text-text-muted">
           TradeAnchor installs are limited to 3 per week. We’ll confirm your slot after the phone check.
         </footer>
       </main>

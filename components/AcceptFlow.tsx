@@ -124,10 +124,10 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
 
                     <div className="bg-white rounded-xl overflow-hidden shadow-2xl text-navy">
                         {/* Browser Bar Mockup */}
-                        <div className="bg-gray-200 p-3 flex items-center gap-3 border-b border-gray-300">
+                        <div className="bg-border p-3 flex items-center gap-3 border-b border-border-strong">
                             <div className="flex gap-1.5">
-                                <div className="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
-                                <div className="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
+                                <div className="w-2.5 h-2.5 rounded-full bg-text-muted"></div>
+                                <div className="w-2.5 h-2.5 rounded-full bg-text-muted"></div>
                             </div>
                             <div className="flex-1 bg-white py-1.5 px-3 rounded text-xs text-text-muted font-mono truncate">quote.tradeanchor.com.au/q/k7m2x9pa</div>
                         </div>
@@ -203,7 +203,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
             {step === 2 && (
                 <div className="fixed inset-0 bg-navy/95 backdrop-blur-sm z-[2000] flex items-end md:items-center justify-center p-4" onClick={() => setStep(1)}>
                     <div className="bg-white w-full max-w-[600px] rounded-t-[20px] md:rounded-[20px] p-6 md:p-12 max-h-[90vh] overflow-y-auto pb-28 md:pb-12 text-navy relative animate-fade-in-up" onClick={e => e.stopPropagation()}>
-                        <button onClick={() => setStep(1)} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-bg-off text-text-muted flex items-center justify-center text-xl hover:bg-slate-200">×</button>
+                        <button onClick={() => setStep(1)} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-bg-off text-text-muted flex items-center justify-center text-xl hover:bg-border">×</button>
                         
                         <span className="inline-block bg-orange text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-2">DEMO</span>
                         <h2 className="text-2xl font-black text-navy mb-1">Quote Q0004 from {customer.name || 'your business'}</h2>
@@ -337,7 +337,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                             <div className="absolute inset-0 bg-white z-20 flex flex-col items-center justify-center p-8">
                                 <div className="mb-6"><LoadingOrb size={64} state="connecting" /></div>
                                 <div className="text-xl font-bold text-navy mb-4">{loadingText}</div>
-                                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden max-w-[200px]">
+                                <div className="w-full h-2 bg-bg-off rounded-full overflow-hidden max-w-[200px]">
                                     <div className="h-full bg-orange transition-all duration-300 ease-out" style={{ width: `${progress}%` }}></div>
                                 </div>
                                 <div className="mt-4 text-xs text-text-muted bg-bg-off px-3 py-1 rounded-full border border-border">This will only take 5 seconds</div>
