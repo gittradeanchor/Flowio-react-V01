@@ -27,8 +27,12 @@ export const Header = ({ isHidden = false, isSecondaryCta = false }: { isHidden?
     const isVisible = !isHidden && (isScrolled || isMobile);
 
     const navItems = [
-        { label: 'Test Drive', href: '#test-drive' },
+        { label: 'How it works', href: '#how-it-works' },
+        { label: 'Try the demo', href: '#test-drive' },
+        { label: 'Website requests', href: '#website-form' },
+        { label: 'Chaser', href: '#chaser' },
         { label: 'Pricing', href: '#offer' },
+        { label: 'Book a fit call', href: import.meta.env.VITE_CALENDLY_URL },
         // No target="_blank": a wa.me link needs a same-tab navigation to hand off to the WhatsApp app (see ChatWidget.tsx).
         { label: 'Get in Touch', href: import.meta.env.VITE_WHATSAPP_LINK },
     ];
@@ -36,7 +40,7 @@ export const Header = ({ isHidden = false, isSecondaryCta = false }: { isHidden?
     return (
         <>
             <header 
-                className={`fixed top-0 w-full bg-white/98 backdrop-blur-sm border-b border-border z-40 py-1.5 transition-transform duration-300 ${
+                className={`fixed top-0 w-full bg-white/95 backdrop-blur-sm border-b border-border z-40 py-1.5 transition-transform duration-300 ${
                     isVisible ? 'translate-y-0' : '-translate-y-full'
                 }`}
             >
@@ -49,7 +53,10 @@ export const Header = ({ isHidden = false, isSecondaryCta = false }: { isHidden?
                         hamburger AND no links, so Test Drive/Pricing/WhatsApp were unreachable from the header). */}
                     <div className="hidden md:flex items-center gap-8">
                         <nav className="flex items-center gap-6 text-[15px] font-semibold text-navy">
-                            <a href="#test-drive" className="min-h-[44px] flex items-center hover:text-orange transition-colors">Test Drive</a>
+                            <a href="#how-it-works" className="min-h-[44px] flex items-center hover:text-orange transition-colors">How it works</a>
+                            <a href="#test-drive" className="min-h-[44px] flex items-center hover:text-orange transition-colors">Demo</a>
+                            <a href="#website-form" className="min-h-[44px] flex items-center hover:text-orange transition-colors">Website requests</a>
+                            <a href="#chaser" className="min-h-[44px] flex items-center hover:text-orange transition-colors">Chaser</a>
                             <a href="#offer" className="min-h-[44px] flex items-center hover:text-orange transition-colors">Pricing</a>
                             <a href={import.meta.env.VITE_WHATSAPP_LINK} className="min-h-[44px] flex items-center hover:text-orange transition-colors">Get in Touch</a>
                         </nav>
@@ -86,11 +93,12 @@ export const Header = ({ isHidden = false, isSecondaryCta = false }: { isHidden?
             {/* Mobile Menu Overlay */}
             {isMenuOpen && (
                 <div className="fixed inset-0 z-30 bg-white pt-28 px-5 md:hidden animate-fade-in">
-                    <nav className="flex flex-col gap-6 text-center">
+                    <nav className="flex flex-col gap-3 text-center">
                         {navItems.map((item) => (
                             <a
                                 key={item.label}
                                 href={item.href}
+                                {...(item.href && item.href.includes('calendly') ? { target: '_blank', rel: 'noreferrer' } : {})}
                                 onClick={() => setIsMenuOpen(false)}
                                 className="text-xl font-bold text-navy py-2 border-b border-border/50"
                             >

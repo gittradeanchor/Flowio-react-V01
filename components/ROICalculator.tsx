@@ -13,7 +13,7 @@ const CustomSlider = ({ label, value, min, max, unit, prefix = '', onChange }: {
 
     return (
         <div className="mb-8 relative group">
-            <label className="block text-gray-800 font-semibold mb-6 text-sm">
+            <label className="block text-navy font-semibold mb-6 text-sm">
                 {label}
             </label>
 
@@ -22,7 +22,7 @@ const CustomSlider = ({ label, value, min, max, unit, prefix = '', onChange }: {
                 className="absolute top-6 transform -translate-x-1/2 -translate-y-1 z-10 pointer-events-none transition-all duration-75 ease-out"
                 style={bubbleStyle}
             >
-                <div className="bg-[#FFF4E5] text-gray-800 text-xs font-bold py-1 px-3 rounded-lg shadow-sm border border-orange-100 whitespace-nowrap">
+                <div className="bg-[#FFF4E5] text-navy text-xs font-bold py-1 px-3 rounded-lg shadow-sm border border-orange-100 whitespace-nowrap">
                     {prefix}{value} {unit}
                 </div>
                 <div className="w-2 h-2 bg-[#FFF4E5] border-r border-b border-orange-100 transform rotate-45 absolute left-1/2 -ml-1 -bottom-1"></div>
@@ -82,17 +82,17 @@ export const ROICalculator = () => {
     const weeksToPayback = valueSavedPerMonth > 0 ? assumedInvestmentCost / (valueSavedPerMonth / 4.33) : 0;
 
     return (
-        <section className="py-16 bg-slate-50">
+        <section className="py-16 bg-bg-off">
             <div className="container mx-auto px-5 max-w-[1100px] flex flex-col items-center">
                  <div className="text-center mb-10">
                     <h2 className="text-[28px] md:text-4xl font-black text-navy mb-3 tracking-tight">Do the Math</h2>
                     <p className="text-[17px] text-text-muted">See exactly how much manual data entry costs you.</p>
                 </div>
 
-                <div className="bg-white w-full max-w-[420px] rounded-[32px] shadow-2xl p-6 md:p-8 relative border border-slate-100">
-                    <h1 className="text-2xl font-bold text-slate-900 mb-8 leading-tight">
+                <div className="bg-white w-full max-w-[420px] rounded-[32px] shadow-2xl p-6 md:p-8 relative border border-border">
+                    <h1 className="text-2xl font-bold text-navy mb-8 leading-tight">
                         Calculate Your<br />
-                        Flowio ROI
+                        TradeAnchor ROI
                     </h1>
 
                     <div className="mb-8">
@@ -107,15 +107,15 @@ export const ROICalculator = () => {
                         </div>
                         <div className="bg-white p-6 flex flex-col items-center text-center gap-6 rounded-b-2xl">
                             <div>
-                                <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">Hours saved / month</p>
+                                <p className="text-text-muted text-xs font-semibold uppercase tracking-wider mb-1">Hours saved / month</p>
                                 <p className="text-orange text-3xl font-bold">{hoursSavedPerMonth.toFixed(1)} hr</p>
                             </div>
                             <div>
-                                <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">$ value saved / month</p>
+                                <p className="text-text-muted text-xs font-semibold uppercase tracking-wider mb-1">$ value saved / month</p>
                                 <p className="text-orange text-3xl font-bold">${valueSavedPerMonth.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
                             </div>
                             <div>
-                                <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">Payback in</p>
+                                <p className="text-text-muted text-xs font-semibold uppercase tracking-wider mb-1">Payback in</p>
                                 <p className="text-orange text-3xl font-bold">{weeksToPayback < 1 ? "< 1 week" : `${Math.round(weeksToPayback)} weeks`}</p>
                             </div>
                             <a href="#offer" className="w-full bg-orange hover:bg-orange-hover text-white font-bold py-3 px-4 rounded-xl transition-colors duration-200 mt-2 shadow-md text-sm block no-underline">

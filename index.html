@@ -2,21 +2,41 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script>
-      // Old domain -> new home. Keeps path, query and hash so old accept, booking and demo links still land correctly.
-      (function () {
-        var h = location.hostname;
-        if (h === 'tradeanchor.com.au' || h === 'www.tradeanchor.com.au') {
-          location.replace('https://flowio.tradeanchor.com.au' + location.pathname + location.search + location.hash);
-        }
-      })();
-    </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="theme-color" content="#1C1917">
-    <title>TradeAnchor — Stop Doing Paperwork at 9PM</title>
-    <meta name="description" content="Done-for-you quoting for Australian electricians, inside the Google Sheet you already use. Send a quote, your customer accepts on their phone, and you confirm the job into your calendar." />
+    <title>TradeAnchor | Paid before you pick up the tools</title>
+    <meta name="description" content="Quote from a panel inside your Google Sheet. Your customer accepts, pays the deposit and picks a time from one text. Website quote requests text you even at 2am, and quiet quotes get chased for you. $149 a month ex GST, first 30 days free." />
+    <meta property="og:title" content="TradeAnchor | Paid before you pick up the tools" />
+    <meta property="og:description" content="Quotes, deposits, bookings, website requests and follow-ups for Australian electricians, run from your Google Sheet. We set it up for you." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tradeanchor.com.au/" />
+
+    <!-- Meta Pixel Code. ID comes from the VITE_META_PIXEL_ID Cloudflare env var (Vite's %VAR% HTML
+         replacement, same pattern as every other VITE_* value in this repo) — never hardcode the ID here.
+         Automatic Advanced Matching is a Business Manager-side setting, not something this snippet controls;
+         leave it off in Events Manager until Sean approves it and the privacy notice covers it. -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '%VITE_META_PIXEL_ID%');
+      fbq('track', 'PageView');
+    </script>
+    <!-- No <noscript> fallback pixel: this is a JS-rendered React app (the whole page is blank without
+         JS anyway), and Vite's HTML build treats %VAR% text inside an <img src> as a URI to decode,
+         which throws on this placeholder — not worth working around for the ~0 real no-JS visitors. -->
+    <!-- End Meta Pixel Code -->
+
+    <!-- Meta Business Manager domain verification (Brand Safety > Domains) for the tradeanchor.com.au domain.
+         Static per-domain proof-of-ownership tag, not a secret — safe to hardcode. -->
+    <meta name="facebook-domain-verification" content="g97ie2a53a4uu8z2mzp2oik4esch2t" />
   </head>
   <body class="bg-white text-text-main antialiased">
     <div id="root"></div>
