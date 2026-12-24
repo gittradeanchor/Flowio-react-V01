@@ -183,7 +183,8 @@ export const TestDrive = () => {
         const data = await response.json();
     
         if (data?.ok && Array.isArray(data.items) && data.items.length) {
-          setPricebook(data.items);
+          // The demo price list is a live sheet; tidy the display names so a lower-case test row still reads well.
+          setPricebook(data.items.map((x: PriceItem) => ({ ...x, name: String(x.name || '').replace(/^./, c => c.toUpperCase()) })));
         } else {
           throw new Error('Invalid pricebook response');
         }
@@ -204,6 +205,7 @@ export const TestDrive = () => {
     const [items, setItems] = useState<JobItem[]>([]);
     
     const [generating, setGenerating] = useState(false);
+    const [docExpanded, setDocExpanded] = useState(false);
 
     // SMS/Lead Form State
     const [leadName, setLeadName] = useState('');
@@ -424,15 +426,15 @@ export const TestDrive = () => {
                                             Pick Items
                                         </span>
                                         <span className="w-4 h-px bg-white/20"></span>
-                                        <span>2. Generate</span>
+                                        <span>2. Make quote</span>
                                         <span className="w-4 h-px bg-white/20"></span>
                                         <span>3. Send</span>
                                     </div>
 
                                     <div className="bg-white text-navy rounded-2xl shadow-2xl overflow-hidden w-full">
-                                        <div className="bg-[#0F9D58] text-white p-3 flex items-center gap-2">
-                                            <svg width="16" height="16" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" stroke="#fff" strokeWidth="8"/></svg>
-                                            <span className="font-semibold text-[13px] truncate">TradeAnchor QuoteBuilder <span className="opacity-70 font-normal ml-1">(Demo Mode)</span></span>
+                                        <div className="bg-[#F1EEE8] text-navy px-4 py-3 flex items-center justify-between border-b border-border">
+                                            <span className="font-semibold text-[15px]">TradeAnchor <span className="text-text-muted font-normal text-[13px] ml-1">panel, demo</span></span>
+                                            <span className="text-xl leading-none text-text-muted" aria-hidden="true">&times;</span>
                                         </div>
                                         
                                         <div className="p-4 md:p-6">
@@ -448,9 +450,8 @@ export const TestDrive = () => {
                                                     <span className="text-xs font-bold text-text-muted uppercase">Client</span>
                                                     <span className="text-xs font-bold text-slate-400 uppercase">Demo</span>
                                                 </div>
-                                                <div className="font-bold text-navy text-sm">Sean Miller (Sydney)</div>
-                                                <div className="text-xs text-text-muted tabular-nums mt-0.5">04••• ••• •• · s•••@gmail.com</div>
-                                                <div className="text-xs text-slate-400 mt-2 italic">Real client details collected next.</div>
+                                                <div className="font-bold text-navy text-sm">Jessica Taylor, Parramatta</div>
+                                                <div className="text-xs text-text-muted mt-0.5">Sample customer. In your panel you type a name and past customers pop up.</div>
                                             </div>
 
                                             {/* SKU Selector */}
@@ -537,13 +538,13 @@ export const TestDrive = () => {
                                             <button
                                                 onClick={handleGenerate}
                                                 disabled={items.length === 0 || generating || isPricebookLoading}
-                                                className={`w-full mt-5 bg-[#047857] text-white py-4 rounded-lg font-bold text-lg hover:bg-[#065F46] disabled:cursor-not-allowed transition-colors shadow-lg active:translate-y-0.5 flex items-center justify-center gap-2 ${generating ? '' : 'disabled:opacity-50'}`}
+                                                className={`w-full mt-5 bg-orange text-white py-4 rounded-xl font-bold text-lg hover:bg-orange-hover disabled:cursor-not-allowed transition-colors shadow-btn-primary active:translate-y-0.5 flex items-center justify-center gap-2 ${generating ? '' : 'disabled:opacity-50'}`}
                                             >
-                                                {generating ? <><LoadingOrb size={20} onDark state="solving" /> Generating...</> : 'Generate My Quote →'}
+                                                {generating ? <><LoadingOrb size={20} onDark state="solving" /> Generating...</> : 'Make my quote →'}
                                             </button>
                                             
                                             <p className="text-center text-xs font-semibold text-text-muted mt-3">
-                                                Add items, tap Generate and see the full quote-to-booking flow.
+                                                Add items, tap Make my quote and see the whole quote-to-booking flow.
                                             </p>
                                             <p className="text-center text-xs text-orange font-medium mt-1.5 opacity-80">
                                                 Next: We'll text this quote to your phone with a live accept link →
@@ -560,15 +561,20 @@ export const TestDrive = () => {
                             <div className="animate-fade-in grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-6 md:gap-10 items-start max-w-[1040px] mx-auto">
 
                                 <div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2">Your quote, as your customer sees it</div>
-                                    <QuoteSheet items={items} totals={totals} businessName={leadName} />
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3">
+                                    <div className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2 text-center md:text-left">Your quote is ready: ${totals.total.toFixed(2)} incl GST</div>
+                                    {/* Phone: a small preview so the send form below is in view straight away (audit 23 Dec:
+                                        the form sat about 850px below the quote). Tap to see it full size. */}
+                                    <div className={`${docExpanded ? 'w-full' : 'w-[44%] mx-auto'} md:w-full transition-all`}>
+                                        <QuoteSheet items={items} totals={totals} businessName={leadName} />
+                                    </div>
+                                    <div className="flex flex-wrap justify-center md:justify-start gap-x-5 gap-y-1 mt-2">
+                                        <button type="button" onClick={() => setDocExpanded(v => !v)} className="md:hidden min-h-[44px] text-sm font-semibold text-white/80 underline">{docExpanded ? 'Make it smaller' : 'See it full size'}</button>
                                         <button type="button" onClick={() => { setStage(1); }} className="min-h-[44px] text-sm font-semibold text-white/80 underline">Change items</button>
                                     </div>
                                 </div>
 
                                 <div className="bg-white rounded-md shadow-2xl p-5 md:p-6 text-navy border border-border animate-fade-in-up">
-                                    <h3 className="text-xl font-black leading-tight mb-1">Send this quote to yourself to experience what your client will see</h3>
+                                    <h3 className="text-xl font-black leading-tight mb-1">Get it on your phone, the way your customer would</h3>
                                     <p className="text-text-muted text-sm leading-relaxed mb-4">
                                         You get a text with an accept link, and the PDF by email if you add one. Or skip it. Your quote is yours to look at either way.
                                     </p>

@@ -25,7 +25,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
     // 2: Accept Modal
     // 3: Pay deposit (demo card, no real charge)
     // 4: Automation Success
-    const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
+    const [step, setStep] = useState<1 | 2 | 3 | 'pick' | 4>(2);
 
     // Demo deposit: 20% of the quote total, to the cent. The real amount is set per quote by the tradie.
     const depositPct = 20;
@@ -35,13 +35,21 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
     const [receiptRef] = useState(() => 'D' + Math.floor(100000 + Math.random() * 900000));
     
     // Modal Inputs
-    const [acceptDate, setAcceptDate] = useState('');
-    const [acceptTime, setAcceptTime] = useState('');
     const [termsAccepted, setTermsAccepted] = useState(false);
+    const [termsError, setTermsError] = useState(false);
+    // Pick-a-time, as the real customer page shows it: day rows with Morning and Afternoon (working days only).
+    const slotDays = (() => {
+        const out: Date[] = [];
+        let d = new Date(Date.now() + 2 * 86400000);
+        const holiday = (x: Date) => { const md = `${x.getMonth() + 1}-${x.getDate()}`; return ['12-25', '12-26', '1-1', '1-26'].includes(md); };
+        while (out.length < 4) { if (d.getDay() !== 0 && d.getDay() !== 6 && !holiday(d)) out.push(new Date(d)); d = new Date(d.getTime() + 86400000); }
+        return out;
+    })();
+    const [slot, setSlot] = useState<{ day: number; win: 'Morning' | 'Afternoon' } | null>(null);
 
     // Automation Animation State
     const [animStep, setAnimStep] = useState(0);
-    const [loadingText, setLoadingText] = useState("Connecting to Calendar...");
+    const [loadingText, setLoadingText] = useState("Saving the request...");
     const [progress, setProgress] = useState(5);
     
     const containerRef = useRef<HTMLDivElement>(null);
@@ -58,9 +66,9 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
         if (step === 4) {
             setAnimStep(0);
             const seq = [
-                { t: 800, txt: "Booking your calendar...", p: 45 },
+                { t: 800, txt: "Texting you the request...", p: 45 },
                 { t: 1800, txt: "Updating your Sheet...", p: 70 },
-                { t: 2800, txt: "Sending SMS...", p: 90 },
+                { t: 2800, txt: "Holding the time for you...", p: 90 },
                 { t: 3500, txt: "Done!", p: 100 }
             ];
 
@@ -83,22 +91,13 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
         }
     }, [step]);
 
-    const bookedWhen = (() => {
-        const d = acceptDate ? new Date(acceptDate + 'T12:00:00') : new Date(Date.now() + 5 * 86400000);
-        const day = d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
-        let t = '9:00AM';
-        if (acceptTime) {
-            const [hh, mm] = acceptTime.split(':').map(Number);
-            t = `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')}${hh >= 12 ? 'PM' : 'AM'}`;
-        }
-        return `${day} at ${t}`;
-    })();
+    const slotDay = slot ? slotDays[slot.day] : slotDays[0];
+    const dayLabel = slotDay.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+    const winLabel = slot ? slot.win : 'Morning';
+    const bookedWhen = `${slotDay.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')} at ${winLabel === 'Morning' ? '8:00AM' : '12:30PM'}`;
 
     const handleConfirmBooking = () => {
-        if (!termsAccepted) {
-            alert("Please accept the terms to proceed.");
-            return;
-        }
+        if (!termsAccepted) { setTermsError(true); return; }
         setStep(3);
     };
 
@@ -206,44 +205,25 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                     <div className="bg-white w-full max-w-[600px] rounded-t-[20px] md:rounded-[20px] p-6 md:p-12 max-h-[90vh] overflow-y-auto pb-28 md:pb-12 text-navy relative animate-fade-in-up" onClick={e => e.stopPropagation()}>
                         <button onClick={() => setStep(1)} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-bg-off text-text-muted flex items-center justify-center text-xl hover:bg-slate-200">×</button>
                         
-                        <span className="inline-block bg-orange text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-2">DEMO MODE</span>
-                        <h2 className="text-2xl font-black text-navy mb-2">Accept Quote #Q0004</h2>
-                        <p className="text-text-muted text-sm mb-6">{customer.name || 'Sean Miller'} · Sydney, NSW</p>
+                        <span className="inline-block bg-orange text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-2">DEMO</span>
+                        <h2 className="text-2xl font-black text-navy mb-1">Quote Q0004 from {customer.name || 'your business'}</h2>
+                        <p className="text-text-muted text-sm mb-5">This is the page your customer opens from the text. No app, no login.</p>
 
-                        <div className="bg-bg-off p-5 rounded-xl mb-6">
-                            <div className="flex justify-between mb-2 text-sm"><span>Subtotal</span><span>${totals.subtotal.toFixed(2)}</span></div>
-                            <div className="flex justify-between font-bold text-lg border-t border-border pt-3 mt-2"><span>Total (inc GST)</span><span>${totals.total.toFixed(2)}</span></div>
-                            <div className="flex justify-between text-sm text-navy font-semibold mt-3 bg-orange/10 border border-orange/20 rounded-lg px-3 py-2"><span>Deposit due now ({depositPct}%, demo)</span><span>${depositAmount.toFixed(2)}</span></div>
+                        <div className="bg-bg-off p-5 rounded-xl mb-5">
+                            {items.map((it, i) => (
+                                <div key={i} className="flex justify-between gap-3 text-sm py-1"><span>{it.name} <span className="text-text-muted">&times; {it.qty}</span></span><span className="tabular-nums">${(it.qty * it.rate).toFixed(2)}</span></div>
+                            ))}
+                            <div className="flex justify-between font-bold text-lg border-t border-border pt-3 mt-2"><span>Total incl GST</span><span className="tabular-nums">${totals.total.toFixed(2)}</span></div>
+                            <div className="flex justify-between text-sm text-navy font-semibold mt-3 bg-orange/10 border border-orange/20 rounded-lg px-3 py-2"><span>Deposit due on acceptance ({depositPct}%)</span><span className="tabular-nums">${depositAmount.toFixed(2)}</span></div>
                         </div>
 
-                        <div className="space-y-4 mb-6">
-                            <div>
-                                <label className="block text-sm font-bold text-navy mb-2">Preferred Job Date</label>
-                                <input 
-                                    type="date" 
-                                    className="w-full p-3 border-2 border-border rounded-lg text-base bg-white text-navy cursor-pointer" 
-                                    onChange={(e) => setAcceptDate(e.target.value)} 
-                                    onClick={(e) => (e.target as HTMLInputElement).showPicker()}
-                                    style={{ colorScheme: 'light' }}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-navy mb-2">Start Time</label>
-                                <input 
-                                    type="time" 
-                                    className="w-full p-3 border-2 border-border rounded-lg text-base bg-white text-navy cursor-pointer" 
-                                    onChange={(e) => setAcceptTime(e.target.value)} 
-                                    onClick={(e) => (e.target as HTMLInputElement).showPicker()}
-                                    style={{ colorScheme: 'light' }}
-                                />
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <input type="checkbox" id="terms" className="w-5 h-5 mt-0.5" onChange={(e) => setTermsAccepted(e.target.checked)} />
-                                <label htmlFor="terms" className="text-sm text-navy leading-snug">I accept this quote and the Terms & Conditions.</label>
-                            </div>
-                        </div>
+                        <label className="flex items-start gap-3 mb-2 cursor-pointer">
+                            <input type="checkbox" className="w-5 h-5 mt-0.5" checked={termsAccepted} onChange={(e) => { setTermsAccepted(e.target.checked); setTermsError(false); }} />
+                            <span className="text-sm text-navy leading-snug">I agree to the terms of this quote.</span>
+                        </label>
+                        {termsError && <p className="text-sm text-red-600 font-medium mb-2" role="alert">Tick the box to accept the quote.</p>}
 
-                        <button onClick={handleConfirmBooking} className="w-full bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">Accept and pay deposit</button>
+                        <button onClick={handleConfirmBooking} className="w-full mt-3 bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">Accept quote</button>
 
                         {/* Trust line: the electrician's own details, not TradeAnchor's (Owner comments.md: "will my customer see your name?" should be no). No emoji — design system rule. */}
                         <div className="text-center text-xs text-text-muted bg-bg-off rounded-lg px-3 py-2.5 border border-border/50 mt-5">
@@ -300,16 +280,43 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                             <div className="text-center">
                                 <div className="w-16 h-16 bg-green text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-4 shadow-lg">✓</div>
                                 <h2 className="text-2xl font-black mb-1">Deposit paid</h2>
-                                <p className="text-text-muted text-sm mb-5">Your job is locked in.</p>
+                                <p className="text-text-muted text-sm mb-5">Now they pick a time that suits.</p>
                                 <div className="bg-bg-off rounded-xl p-4 text-sm text-left mb-5">
                                     <div className="flex justify-between mb-1.5"><span>Deposit paid</span><span className="font-bold tabular-nums">${depositAmount.toFixed(2)}</span></div>
                                     <div className="flex justify-between mb-1.5"><span>Balance due on completion</span><span className="tabular-nums">${balanceAmount.toFixed(2)}</span></div>
                                     <div className="flex justify-between mb-1.5"><span>Quote</span><span>#Q0004</span></div>
                                     <div className="flex justify-between"><span>Receipt</span><span>{receiptRef} · {auDate(0)}</span></div>
                                 </div>
-                                <button onClick={() => setStep(4)} className="w-full bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">See what the tradie gets</button>
+                                <button onClick={() => setStep('pick')} className="w-full bg-navy text-white py-4 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy">Next: pick a time</button>
                             </div>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* STEP: PICK A TIME (as the real customer page) */}
+            {step === 'pick' && (
+                <div className="animate-fade-in flex flex-col items-center">
+                    <div className="bg-white text-navy rounded-2xl shadow-2xl w-full max-w-[460px] p-6 md:p-8">
+                        <span className="inline-block bg-orange text-white px-3 py-1 rounded-full text-xs font-bold tracking-wider mb-3">DEMO</span>
+                        <h2 className="text-2xl font-black mb-1">Pick a time</h2>
+                        <p className="text-text-muted text-sm mb-5">Only times you are free show up. Your calendar and working hours decide.</p>
+                        <div className="space-y-3 mb-5">
+                            {slotDays.map((d, i) => (
+                                <div key={i} className="flex items-center justify-between gap-3 border border-border rounded-xl p-3">
+                                    <span className="font-bold text-[15px]">{d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')}</span>
+                                    <div className="flex gap-2">
+                                        {(['Morning', 'Afternoon'] as const).map(w => (
+                                            <button key={w} type="button" onClick={() => setSlot({ day: i, win: w })}
+                                                className={`min-h-[40px] px-3 rounded-lg border-2 text-sm font-bold ${slot && slot.day === i && slot.win === w ? 'bg-navy border-navy text-white' : 'border-navy text-navy bg-white'}`}>{w}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <button onClick={() => slot && setStep(4)} disabled={!slot} className="w-full bg-orange hover:bg-orange-hover disabled:opacity-50 text-white py-4 rounded-xl font-bold text-base shadow-btn-primary">
+                            {slot ? `Request ${dayLabel}, ${winLabel.toLowerCase()}` : 'Choose a day and time'}
+                        </button>
                     </div>
                 </div>
             )}
@@ -319,8 +326,8 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                 <div className="animate-fade-in min-h-[600px] flex flex-col justify-center">
                     <div className="text-center mb-10">
                         <div className="w-16 h-16 bg-green text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-5 shadow-lg">✓</div>
-                        <h2 className="text-[32px] font-black mb-2 tracking-normal">Deposit paid. Booking confirmed!</h2>
-                        <p className="text-lg opacity-90">Here's what just happened automatically...</p>
+                        <h2 className="text-[28px] md:text-[32px] font-black mb-2 tracking-normal">Deposit paid. Time requested.</h2>
+                        <p className="text-lg opacity-90">Here's what happens next, without you lifting a finger.</p>
                     </div>
 
                     {/* Animated Processing Container */}
@@ -341,17 +348,17 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                          <div className={`p-8 h-full flex flex-col transition-opacity duration-500 ${animStep === 1 ? 'opacity-100' : 'opacity-0'}`}>
                             <div className="mb-6 shrink-0">
                                 <div className="w-14 h-14 bg-green text-white rounded-full text-3xl flex items-center justify-center mx-auto mb-3 shadow-lg">✓</div>
-                                <h2 className="text-2xl font-black text-navy mb-1 leading-tight">Automation Complete</h2>
-                                <p className="text-xs text-text-muted">Demo of what happens after your customer accepts</p>
+                                <h2 className="text-2xl font-black text-navy mb-1 leading-tight">All done for you</h2>
+                                <p className="text-xs text-text-muted">What happens after your customer picks a time</p>
                             </div>
 
                             <div className="flex flex-col gap-2.5 text-left flex-1">
                                  {[
-                                    { i: '💳', t: 'Deposit Paid', d: 'You get a text alert the moment your customer pays the deposit.', c: 'bg-orange-50 text-orange-500', delay: 'delay-[50ms]' },
-                                    { i: '📅', t: 'Calendar Event Created', d: 'Job automatically added to your Google Calendar.', c: 'bg-blue-50 text-blue-600', delay: 'delay-[100ms]' },
-                                    { i: '📲', t: 'Confirmation SMS', d: 'Customer gets a short confirmation text with the day, time and your number.', c: 'bg-green-50 text-green-700', delay: 'delay-[300ms]' },
-                                    { i: '✉️', t: 'Confirmation Email', d: 'Customer gets their booking details by email as well.', c: 'bg-sky-50 text-sky-500', delay: 'delay-[500ms]' },
-                                    { i: '📊', t: 'Your Sheet Updated', d: 'Quote marked Accepted and the job added to your Jobs tab.', c: 'bg-orange-50 text-orange-500', delay: 'delay-[700ms]' }
+                                    { i: '💬', t: 'You get a text', d: `"Jessica wants ${dayLabel} ${winLabel.toLowerCase()} (Q0004). Confirm:" with a link. The deposit is already paid.`, c: 'bg-orange-50 text-orange-500', delay: 'delay-[50ms]' },
+                                    { i: '👍', t: 'You tap Confirm on your phone', d: 'Or Ask for another time. The same buttons sit on the Home screen of your panel.', c: 'bg-green-50 text-green-700', delay: 'delay-[100ms]' },
+                                    { i: '📅', t: 'It lands in your Google Calendar', d: 'Suburb only, never the street, so your calendar stays private.', c: 'bg-blue-50 text-blue-600', delay: 'delay-[300ms]' },
+                                    { i: '📲', t: 'Your customer is told', d: 'A booking confirmation by text and email, with your number to call.', c: 'bg-sky-50 text-sky-500', delay: 'delay-[500ms]' },
+                                    { i: '📊', t: 'Your Sheet keeps up', d: 'The job shows as booked in Jobs. When it is done, send the invoice from the same panel.', c: 'bg-orange-50 text-orange-500', delay: 'delay-[700ms]' }
                                 ].map((x, i) => (
                                     <div key={i} className={`bg-white border border-border p-3 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in-up ${x.delay}`}>
                                         <div className={`w-8 h-8 ${x.c} rounded-lg flex items-center justify-center text-base shrink-0 mt-0.5`}>{x.i}</div>
@@ -364,7 +371,7 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                             </div>
 
                             <div className="mt-4 flex justify-center animate-fade-in-up delay-[800ms]">
-                                <SmsBubble label="The confirmation text your customer gets" text={bookedText(customer.name || 'Your Business Name', customer.phone || '04XX XXX XXX', bookedWhen)} />
+                                 <SmsBubble label="The text your customer gets once you confirm" text={bookedText(customer.name || 'Your Business Name', customer.phone || '04XX XXX XXX', bookedWhen)} />
                             </div>
 
                             <div className="mt-6 pt-4 border-t border-dashed border-border text-center text-xs text-text-muted animate-fade-in-up delay-[900ms]">
@@ -374,10 +381,11 @@ export const AcceptFlow = ({ items, totals, customer }: AcceptFlowProps) => {
                     </div>
 
                     <div className="text-center mt-8">
-                        <p className="mb-4 text-base text-white">You've seen the automation. Now let's build yours.</p>
-                        <a href="#funnel-cta" className="inline-block bg-orange hover:bg-orange-hover text-white px-8 py-4 rounded-xl font-bold text-lg shadow-btn-primary transition-all">
-                            Book a Fit Call
+                        <p className="mb-4 text-base text-white">That's the whole flow. We set yours up in your business name.</p>
+                        <a href={import.meta.env.VITE_CALENDLY_URL || '#offer'} target="_blank" rel="noreferrer" className="inline-block bg-orange hover:bg-orange-hover text-white px-8 py-4 rounded-xl font-bold text-lg shadow-btn-primary transition-all">
+                            Book a 15-minute fit call
                         </a>
+                        <div className="mt-3"><a href="#offer" className="inline-flex min-h-[44px] items-center text-white/80 underline font-semibold">See the founding offer</a></div>
                     </div>
                 </div>
             )}

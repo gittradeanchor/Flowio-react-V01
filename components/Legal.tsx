@@ -72,6 +72,8 @@ export const Terms = () => (
         <P>Locked for life means your price is fixed while you stay subscribed. I will not change your price while you are subscribed. It ends if you cancel.</P>
         <P>I take your card at signup. Your 30-day free trial starts when you go live, and your card is charged automatically on day 31, then monthly. I text and email you on day 25 with the date, the amount and how to cancel. If you cancel before day 31 you are not charged.</P>
 
+        <P>Text messages: your plan includes 600 text parts a month. A text part is one SMS segment of up to 160 characters, so a longer message uses more than one part. I text you when you have used 80 percent of your allowance. You can buy more at 15c a part, ex GST, by a link from your TradeAnchor panel. Unused parts do not roll over to the next month. When you reach your allowance, follow-up reminders to your customers pause until you top up or your next month starts. Quote, booking and invoice texts to your customers, and all alerts and summaries to you, keep sending.</P>
+
         <H2>4. Guarantees</H2>
         <P>Two guarantees apply, set out on the <a className="underline" href="/refund">guarantees and refunds page</a>, which forms part of these terms. They are conditional, they don't stack, and free months under them are capped at 3 in total.</P>
 

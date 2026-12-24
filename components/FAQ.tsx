@@ -8,7 +8,22 @@ const FAQS = [
     {
         id: 'change',
         q: "What do I have to change about how I work?",
-        a: "Nothing. You keep quoting from your Google Sheet. I add the part that sends the quote, takes your customer's acceptance and deposit, and hands you the booking to confirm from your phone."
+        a: "Nothing. You keep your Google Sheet. You open the TradeAnchor panel inside it and quote from there. It sends the quote, takes your customer's acceptance and deposit, chases the quiet ones and hands you the booking to confirm from your phone."
+    },
+    {
+        id: 'website',
+        q: "Can customers request a quote from my website?",
+        a: "Yes, and it works while you sleep. We put a quote request form on your website, in your business name. When someone fills it in, even at midnight, you get a text and an email straight away with their name, suburb, job and number. The request sits in your panel as New, then Contacted, Quoted and Won as you work it. Your customer gets a confirmation email. No website? You get your own request link to put on your Google profile, Facebook page or van."
+    },
+    {
+        id: 'deposit',
+        q: "How does the deposit work?",
+        a: "You choose whether to take a deposit on each quote. When it is on, your customer accepts, pays the deposit by card on their phone and picks a day. You get a text alert when it lands. The accept screen in the demo above shows exactly what they see."
+    },
+    {
+        id: 'chaser',
+        q: "What does Chaser actually send?",
+        a: "Short, polite texts in your business name with the quote link and your number. Quotes with no answer get a reminder on day 2, 5 and 9. Accepted but unpaid deposits get one on day 1 and 3, and so do customers who haven't picked a time. Unpaid invoices get a reminder with a pay link. Texts only go out between 8am and 7pm, never on Sunday, and every reminder lets them opt out. You choose On, Ask me first, or Off, and it's included for founders."
     },
     {
         id: 'own',
@@ -21,19 +36,19 @@ const FAQS = [
         a: "Quotes carry your business name and logo, not mine."
     },
     {
-        id: 'deposit',
-        q: "How does the deposit work?",
-        a: "You choose whether to take a deposit on each quote. When it is on, your customer accepts, pays the deposit by card on their phone and picks a day. You get a text alert when it lands. The accept screen in the demo above shows exactly what they see."
-    },
-    {
-        id: 'website',
-        q: "Can customers request a quote from my website?",
-        a: "Yes. I can give you a quote request form to put on your own website. When someone fills it in, you get a text straight away and the request lands in your list, so you can quote it and chase it."
-    },
-    {
         id: 'app',
         q: "Does my customer need an app?",
         a: "No. They get a text and an email with a link. It opens on any phone, with no app, no account and no password."
+    },
+    {
+        id: 'texts',
+        q: "How many texts are included?",
+        a: "600 text parts a month, included in the $149. A text part is one SMS segment of up to 160 characters, and a typical quote text is 1 part. I text you when you reach 80 percent used. You can top up at 15c a part, ex GST, by a link from your panel. Unused parts do not roll over to the next month. If you reach the limit, only follow-up reminders to your customers pause. Quote, booking and invoice texts, and all your alerts and summaries, keep sending."
+    },
+    {
+        id: 'invoice',
+        q: "Can I send invoices too?",
+        a: "Yes. Turn any accepted quote into an invoice from the panel, or start one from scratch. Any deposit already paid is taken off. Your customer gets it by text and email with a link to view it on their phone."
     },
     {
         id: 'users',
@@ -60,16 +75,10 @@ const FAQS = [
         q: "What if something breaks?",
         a: "Text me if anything breaks. I reply within 4 business hours. Anything stopping quotes or deposits gets fixed the same business day, and everything else within 2 business days. That is included for as long as you're on TradeAnchor. Breaks means sending, the Accept page, deposits and booking. Up to 2 changes a month to your price list or templates are included. More than that is paid work."
     },
-
     {
         id: 'council',
         q: "Why only 2 per council area?",
         a: "So the founding sparkies aren't all quoting against each other on the same streets. There are 10 founding spots in total."
-    },
-    {
-        id: 'chaser',
-        q: "Is Chaser live yet?",
-        a: "Not yet. It's the first founder feature to ship, and it's free for founders. I'd rather you know now than find out later."
     }
 ];
 
