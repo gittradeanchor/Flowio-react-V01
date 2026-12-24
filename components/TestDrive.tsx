@@ -3,6 +3,8 @@ import { JOB_DATA as FALLBACK_JOB_DATA } from '../constants';
 import { JobItem, QuoteTotals } from '../types';
 import { AcceptFlow } from './AcceptFlow';
 import { getStoredAttribution, getOrCreateLeadId } from '../hooks/useAttribution';
+import { LoadingOrb } from './LoadingOrb';
+import { SmsBubble, quoteArrivalText } from './SmsBubble';
 
 // ---------------------------------------------------------------------------
 // QuoteSheet: the same real quote document at every width (scaled to fit via ScaledDocument below),
@@ -27,14 +29,13 @@ const isValidAuMobile = (raw: string) => /^(\+?61|0)4\d{8}$/.test(raw.replace(/[
 // it gets the same document, shrunk to fit, the way a PDF viewer or Google Docs mobile shows a real page.
 // (Was: a separate condensed "mobile" version with no meta block, header rule or signature line — flagged
 // 22 Sept as looking like an app screen, not a realistic quote.)
-const QUOTE_DOC_WIDTH = 340;
+// 24 Sept: was 340 — technically no longer "oversized", but at a real on-screen size that reads as a
+// cramped receipt, not "opening an A4 page" (Owner comments.md, re-raised after the sizing fix). 560px
+// with an actual A4 aspect ratio (210:297) below is a realistic on-screen document width — comparable to
+// how Google Docs/Word show a page preview — while still capping at 1x natural size (never enlarged
+// further) and still shrinking correctly to fit a narrow phone.
+const QUOTE_DOC_WIDTH = 560;
 
-// Fixed 23 Sept 2026: this used to scale the document UP to fill 100% of whatever column it sat
-// in — on desktop that column is ~570px against a 340px design, so every font rendered ~1.7x its
-// real size ("the quote is the size of my head"). A real document doesn't get bigger on a wider
-// screen; it just has more empty margin around it, like a PDF viewer or opening an A4 page. Scale
-// is now capped at 1 (never enlarged) and the rendered box is centred instead of stretched — it
-// still shrinks correctly on narrow phones, it just never grows past its natural size.
 const ScaledDocument = ({ children }: { children: React.ReactNode }) => {
     const outerRef = useRef<HTMLDivElement>(null);
     const innerRef = useRef<HTMLDivElement>(null);
@@ -44,8 +45,8 @@ const ScaledDocument = ({ children }: { children: React.ReactNode }) => {
     useLayoutEffect(() => {
         const measure = () => {
             if (!outerRef.current || !innerRef.current) return;
-            const available = outerRef.current.offsetWidth;
-            setScale(Math.min(1, available / QUOTE_DOC_WIDTH));
+            // Never enlarge past the natural size (the comment above promised this, the code didn't).
+            setScale(Math.min(1, outerRef.current.offsetWidth / QUOTE_DOC_WIDTH));
             setNaturalHeight(innerRef.current.offsetHeight);
         };
         measure();
@@ -55,12 +56,9 @@ const ScaledDocument = ({ children }: { children: React.ReactNode }) => {
         return () => ro.disconnect();
     }, [children]);
 
-    const renderedWidth = QUOTE_DOC_WIDTH * scale;
-    const renderedHeight = naturalHeight * scale;
-
     return (
         <div ref={outerRef} style={{ width: '100%' }}>
-            <div style={{ width: renderedWidth || undefined, height: renderedHeight || undefined, margin: '0 auto', overflow: 'hidden' }}>
+            <div style={{ width: QUOTE_DOC_WIDTH * scale, height: naturalHeight ? naturalHeight * scale : undefined, margin: '0 auto', overflow: 'hidden' }}>
                 <div ref={innerRef} style={{ width: QUOTE_DOC_WIDTH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
                     {children}
                 </div>
@@ -69,71 +67,77 @@ const ScaledDocument = ({ children }: { children: React.ReactNode }) => {
     );
 };
 
-const QuoteSheet = ({ items, totals, customerName }: { items: JobItem[]; totals: QuoteTotals; customerName: string }) => {
+const QuoteSheet = ({ items, totals, businessName }: { items: JobItem[]; totals: QuoteTotals; businessName: string }) => {
     const today = new Date().toLocaleDateString('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
-    const forName = customerName || 'Your customer';
+    // "Prepared for" is always a placeholder - this demo never collects a real end-customer name,
+    // only the tradie's own business name (see businessName below). Was wrongly reusing the same
+    // field for both (Owner comments.md Tier 2 #10).
+    const forName = 'Your customer';
+    const forBusiness = businessName || 'Your Business Name';
     return (
         <ScaledDocument>
-            <div className="flex flex-col bg-white border border-[#D8CFC0] shadow-2xl" style={{ ...qBody, padding: '36px 32px' }}>
-                <div className="flex justify-between items-end gap-6 pb-3" style={{ borderBottom: `4px solid ${Q_INFO}` }}>
+            {/* aspectRatio 210/297 = A4. Real margins (not a cramped card) so it reads as a page, not a
+                receipt — a short quote leaves genuine empty space below, the way a printed one-pager does. */}
+            <div className="flex flex-col bg-white border border-[#D8CFC0] shadow-2xl" style={{ ...qBody, padding: '56px 48px', aspectRatio: '210 / 297' }}>
+                <div className="flex justify-between items-end gap-6 pb-4" style={{ borderBottom: `4px solid ${Q_INFO}` }}>
                     <div>
-                        <div style={{ ...qHead, fontSize: 22, fontWeight: 700, lineHeight: 1.04, letterSpacing: '-0.01em' }}>Your Business Name</div>
-                        <div style={{ fontSize: 13, lineHeight: 1.5, color: Q_SLATE, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>ABN 00 000 000 000 &nbsp;·&nbsp; Licence 000000C &nbsp;·&nbsp; 04xx xxx xxx</div>
+                        <div style={{ ...qHead, fontSize: 27, fontWeight: 700, lineHeight: 1.08, letterSpacing: '-0.01em' }}>{forBusiness}</div>
+                        <div style={{ fontSize: 14, lineHeight: 1.5, color: Q_SLATE, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>ABN 00 000 000 000 &nbsp;·&nbsp; Licence 000000C &nbsp;·&nbsp; 04xx xxx xxx</div>
                     </div>
-                    <div style={{ ...qHead, fontSize: 18, fontWeight: 700, color: Q_INFO, whiteSpace: 'nowrap' }}>Quotation</div>
+                    <div style={{ ...qHead, fontSize: 21, fontWeight: 700, color: Q_INFO, whiteSpace: 'nowrap' }}>Quotation</div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-5" style={{ padding: '16px 0 20px' }}>
+                <div className="grid grid-cols-3 gap-6" style={{ padding: '24px 0 28px' }}>
                     <div>
                         <div style={qLabel}>Prepared for</div>
-                        <div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 5 }}>{forName}<br />Site address<br />Suburb NSW 2000</div>
+                        <div style={{ fontSize: 14, lineHeight: 1.6, marginTop: 7 }}>{forName}<br />Site address<br />Suburb NSW 2000</div>
                     </div>
                     <div>
                         <div style={qLabel}>Site</div>
-                        <div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 5 }}>As above<br />Access, business hours</div>
+                        <div style={{ fontSize: 14, lineHeight: 1.6, marginTop: 7 }}>As above<br />Access, business hours</div>
                     </div>
                     <div>
                         <div style={qLabel}>Reference</div>
-                        <div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 5, fontVariantNumeric: 'tabular-nums' }}>Q-0004 (demo)<br />{today}<br />Valid 30 days</div>
+                        <div style={{ fontSize: 14, lineHeight: 1.6, marginTop: 7, fontVariantNumeric: 'tabular-nums' }}>Q-0004 (demo)<br />{today}<br />Valid 30 days</div>
                     </div>
                 </div>
 
-                {/* Column widths: was 1fr/40/76/84 - "Amount" at 0.1em tracking was wider than its 84px
-                    track and bled past the card edge (found by screenshot, 23 Sept). Narrowed Qty/Rate
-                    (short numeric content, safe), widened Amount, and added minWidth:0 on every cell so
-                    a fixed-width grid track can never be forced wider than its content again. */}
-                <div className="grid text-white" style={{ gridTemplateColumns: '1fr 34px 74px 94px', background: Q_INFO, padding: '7px 0' }}>
-                    <div style={{ ...qLabel, color: '#fff', paddingLeft: 10, letterSpacing: '0.04em' }}>Description</div>
-                    <div style={{ ...qLabel, color: '#fff', textAlign: 'right', minWidth: 0, overflow: 'hidden' }}>Qty</div>
-                    <div style={{ ...qLabel, color: '#fff', textAlign: 'right', minWidth: 0, overflow: 'hidden', letterSpacing: '0.04em' }}>Rate</div>
-                    <div style={{ ...qLabel, color: '#fff', textAlign: 'right', paddingRight: 10, minWidth: 0, overflow: 'hidden', letterSpacing: '0.04em' }}>Amount</div>
+                <div className="grid text-white" style={{ gridTemplateColumns: '1fr 60px 110px 130px', background: Q_INFO, padding: '11px 0' }}>
+                    <div style={{ ...qLabel, color: '#fff', paddingLeft: 14 }}>Description</div>
+                    <div style={{ ...qLabel, color: '#fff', textAlign: 'right' }}>Qty</div>
+                    <div style={{ ...qLabel, color: '#fff', textAlign: 'right' }}>Rate</div>
+                    <div style={{ ...qLabel, color: '#fff', textAlign: 'right', paddingRight: 14 }}>Amount</div>
                 </div>
                 {items.map((item, idx) => (
-                    <div key={idx} className="grid" style={{ gridTemplateColumns: '1fr 34px 74px 94px', padding: '11px 0', borderBottom: `1px solid ${Q_RULE}`, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
-                        <div style={{ paddingLeft: 10, paddingRight: 8, minWidth: 0 }}>{item.name}</div>
+                    <div key={idx} className="grid" style={{ gridTemplateColumns: '1fr 60px 110px 130px', padding: '15px 0', borderBottom: `1px solid ${Q_RULE}`, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                        <div style={{ paddingLeft: 14, paddingRight: 10, minWidth: 0 }}>{item.name}</div>
                         <div style={{ textAlign: 'right', minWidth: 0 }}>{item.qty}</div>
                         <div style={{ textAlign: 'right', minWidth: 0 }}>{qMoney(Number(item.rate))}</div>
-                        <div style={{ textAlign: 'right', fontWeight: 700, paddingRight: 10, minWidth: 0 }}>{qMoney(item.qty * item.rate)}</div>
+                        <div style={{ textAlign: 'right', fontWeight: 700, paddingRight: 14, minWidth: 0 }}>{qMoney(item.qty * item.rate)}</div>
                     </div>
                 ))}
 
-                <div className="flex justify-end" style={{ marginTop: 16 }}>
-                    <div style={{ width: 250, fontVariantNumeric: 'tabular-nums' }}>
-                        <div className="flex justify-between" style={{ fontSize: 13, padding: '6px 10px' }}><span style={{ color: Q_SLATE }}>Subtotal</span><span>{qMoney(totals.subtotal)}</span></div>
-                        <div className="flex justify-between" style={{ fontSize: 13, padding: '6px 10px', borderBottom: `1px solid ${Q_INFO}` }}><span style={{ color: Q_SLATE }}>GST</span><span>{qMoney(totals.gst)}</span></div>
-                        <div className="flex justify-between items-baseline" style={{ padding: '12px 10px 0' }}><span style={{ ...qHead, fontSize: 16, fontWeight: 700 }}>Total incl GST</span><span style={{ fontSize: 21, fontWeight: 700 }}>{qMoney(totals.total)}</span></div>
+                <div className="flex justify-end" style={{ marginTop: 22 }}>
+                    <div style={{ width: 320, fontVariantNumeric: 'tabular-nums' }}>
+                        <div className="flex justify-between" style={{ fontSize: 14, padding: '8px 14px' }}><span style={{ color: Q_SLATE }}>Subtotal</span><span>{qMoney(totals.subtotal)}</span></div>
+                        <div className="flex justify-between" style={{ fontSize: 14, padding: '8px 14px', borderBottom: `1px solid ${Q_INFO}` }}><span style={{ color: Q_SLATE }}>GST</span><span>{qMoney(totals.gst)}</span></div>
+                        <div className="flex justify-between items-baseline" style={{ padding: '16px 14px 0' }}><span style={{ ...qHead, fontSize: 19, fontWeight: 700 }}>Total incl GST</span><span style={{ fontSize: 26, fontWeight: 700 }}>{qMoney(totals.total)}</span></div>
                     </div>
                 </div>
 
-                <div className="grid" style={{ gridTemplateColumns: '1fr 160px', gap: 28, paddingTop: 18, marginTop: 28, borderTop: `4px solid ${Q_INFO}` }}>
+                {/* mt-auto pushes this to the bottom of the A4-proportioned page instead of floating
+                    right under the totals, so a short quote still fills the page the way a real one does. */}
+                <div className="grid" style={{ gridTemplateColumns: '1fr 210px', gap: 36, paddingTop: 24, marginTop: 'auto', borderTop: `4px solid ${Q_INFO}` }}>
                     <div>
                         <div style={qLabel}>Terms</div>
-                        <div style={{ fontSize: 12, lineHeight: 1.5, marginTop: 5 }}>Quote valid 30 days from the date above. Your payment terms and conditions print here, as you write them.</div>
+                        <div style={{ fontSize: 13, lineHeight: 1.6, marginTop: 7 }}>Quote valid 30 days from the date above. Your payment terms and conditions print here, as you write them.</div>
                     </div>
-                    <div>
-                        <div style={qLabel}>Accept</div>
-                        <div style={{ height: 34, borderBottom: `1px solid ${Q_INK}`, marginTop: 12 }} />
-                        <div style={{ fontSize: 11, color: Q_SLATE, marginTop: 5 }}>Signature and date</div>
+                    <div style={{ textAlign: 'center' }}>
+                        {/* Owner comments.md: "the accept button on the preview quote is not there" —
+                            this was a paper signature line, but the real product has no wet signature,
+                            the customer taps a link. Matches the PDF v3 template's own button now. */}
+                        <div style={{ background: '#B4501A', color: '#fff', borderRadius: 4, padding: '13px 8px', fontSize: 15, fontWeight: 700, marginTop: 14 }}>Accept quote &rarr;</div>
+                        <div style={{ fontSize: 11, color: Q_SLATE, marginTop: 7 }}>Tap to accept online &middot; no signature needed</div>
                     </div>
                 </div>
             </div>
@@ -182,7 +186,8 @@ export const TestDrive = () => {
         const data = await response.json();
     
         if (data?.ok && Array.isArray(data.items) && data.items.length) {
-          setPricebook(data.items);
+          // The demo price list is a live sheet; tidy the display names so a lower-case test row still reads well.
+          setPricebook(data.items.map((x: PriceItem) => ({ ...x, name: String(x.name || '').replace(/^./, c => c.toUpperCase()) })));
         } else {
           throw new Error('Invalid pricebook response');
         }
@@ -203,6 +208,7 @@ export const TestDrive = () => {
     const [items, setItems] = useState<JobItem[]>([]);
     
     const [generating, setGenerating] = useState(false);
+    const [docExpanded, setDocExpanded] = useState(false);
 
     // SMS/Lead Form State
     const [leadName, setLeadName] = useState('');
@@ -365,6 +371,14 @@ export const TestDrive = () => {
             setSubmitError(failMsg);
             return;
           }
+
+          // Meta Pixel Lead: only after the server confirms, never on click. eventID = requestId
+          // (the same id sent to demo_delivery_code.gs) is the 3rd-arg dedupe key Meta's Conversions
+          // API matches against, not an event param — see Meta's event-deduplication docs.
+          if ((window as any).fbq) {
+            (window as any).fbq('track', 'Lead', { content_name: 'test_drive' }, { eventID: requestId });
+          }
+
           setStage(2);
         } catch {
           setSubmitError(failMsg);
@@ -415,15 +429,15 @@ export const TestDrive = () => {
                                             Pick Items
                                         </span>
                                         <span className="w-4 h-px bg-white/20"></span>
-                                        <span>2. Generate</span>
+                                        <span>2. Make quote</span>
                                         <span className="w-4 h-px bg-white/20"></span>
                                         <span>3. Send</span>
                                     </div>
 
                                     <div className="bg-white text-navy rounded-2xl shadow-2xl overflow-hidden w-full">
-                                        <div className="bg-[#0F9D58] text-white p-3 flex items-center gap-2">
-                                            <svg width="16" height="16" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" stroke="#fff" strokeWidth="8"/></svg>
-                                            <span className="font-semibold text-[13px] truncate">Flowio QuoteBuilder <span className="opacity-70 font-normal ml-1">(Demo Mode)</span></span>
+                                        <div className="bg-[#F1EEE8] text-navy px-4 py-3 flex items-center justify-between border-b border-border">
+                                            <span className="font-semibold text-[15px]">TradeAnchor <span className="text-text-muted font-normal text-[13px] ml-1">panel, demo</span></span>
+                                            <span className="text-xl leading-none text-text-muted" aria-hidden="true">&times;</span>
                                         </div>
                                         
                                         <div className="p-4 md:p-6">
@@ -439,9 +453,8 @@ export const TestDrive = () => {
                                                     <span className="text-xs font-bold text-text-muted uppercase">Client</span>
                                                     <span className="text-xs font-bold text-slate-400 uppercase">Demo</span>
                                                 </div>
-                                                <div className="font-bold text-navy text-sm">Sean Miller (Sydney)</div>
-                                                <div className="text-xs text-text-muted tabular-nums mt-0.5">04••• ••• •• · s•••@gmail.com</div>
-                                                <div className="text-xs text-slate-400 mt-2 italic">Real client details collected next.</div>
+                                                <div className="font-bold text-navy text-sm">Jessica Taylor, Parramatta</div>
+                                                <div className="text-xs text-text-muted mt-0.5">Sample customer. In your panel you type a name and past customers pop up.</div>
                                             </div>
 
                                             {/* SKU Selector */}
@@ -474,10 +487,7 @@ export const TestDrive = () => {
                                                 
                                                   {isPricebookLoading && (
                                                     <div className="flex items-center gap-2 mt-2 px-1 text-xs text-orange font-bold">
-                                                      <svg className="animate-spin h-3 w-3 text-orange" viewBox="0 0 24 24">
-                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
-                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                      </svg>
+                                                      <LoadingOrb size={20} state="searching" />
                                                       Loading price list...
                                                     </div>
                                                   )}
@@ -528,16 +538,16 @@ export const TestDrive = () => {
                                                 </div>
                                             </div>
 
-                                            <button 
+                                            <button
                                                 onClick={handleGenerate}
                                                 disabled={items.length === 0 || generating || isPricebookLoading}
-                                                className="w-full mt-5 bg-[#047857] text-white py-4 rounded-lg font-bold text-lg hover:bg-[#065F46] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg active:translate-y-0.5"
+                                                className={`w-full mt-5 bg-orange text-white py-4 rounded-xl font-bold text-lg hover:bg-orange-hover disabled:cursor-not-allowed transition-colors shadow-btn-primary active:translate-y-0.5 flex items-center justify-center gap-2 ${generating ? '' : 'disabled:opacity-50'}`}
                                             >
-                                                {generating ? '⚡ Generating...' : 'Generate My Quote →'}
+                                                {generating ? <><LoadingOrb size={20} onDark state="solving" /> Generating...</> : 'Make my quote →'}
                                             </button>
                                             
                                             <p className="text-center text-xs font-semibold text-text-muted mt-3">
-                                                Add items, tap Generate — see the full quote-to-booking flow.
+                                                Add items, tap Make my quote and see the whole quote-to-booking flow.
                                             </p>
                                             <p className="text-center text-xs text-orange font-medium mt-1.5 opacity-80">
                                                 Next: We'll text this quote to your phone with a live accept link →
@@ -554,15 +564,20 @@ export const TestDrive = () => {
                             <div className="animate-fade-in grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-6 md:gap-10 items-start max-w-[1040px] mx-auto">
 
                                 <div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2">Your quote, as your customer sees it</div>
-                                    <QuoteSheet items={items} totals={totals} customerName={leadName} />
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3">
+                                    <div className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2 text-center md:text-left">Your quote is ready: ${totals.total.toFixed(2)} incl GST</div>
+                                    {/* Phone: a small preview so the send form below is in view straight away (audit 23 Dec:
+                                        the form sat about 850px below the quote). Tap to see it full size. */}
+                                    <div className={`${docExpanded ? 'w-full' : 'w-[44%] mx-auto'} md:w-full transition-all`}>
+                                        <QuoteSheet items={items} totals={totals} businessName={leadName} />
+                                    </div>
+                                    <div className="flex flex-wrap justify-center md:justify-start gap-x-5 gap-y-1 mt-2">
+                                        <button type="button" onClick={() => setDocExpanded(v => !v)} className="md:hidden min-h-[44px] text-sm font-semibold text-white/80 underline">{docExpanded ? 'Make it smaller' : 'See it full size'}</button>
                                         <button type="button" onClick={() => { setStage(1); }} className="min-h-[44px] text-sm font-semibold text-white/80 underline">Change items</button>
                                     </div>
                                 </div>
 
                                 <div className="bg-white rounded-md shadow-2xl p-5 md:p-6 text-navy border border-border animate-fade-in-up">
-                                    <h3 className="text-xl font-black leading-tight mb-1">Send this quote to yourself to experience what your client will see</h3>
+                                    <h3 className="text-xl font-black leading-tight mb-1">Get it on your phone, the way your customer would</h3>
                                     <p className="text-text-muted text-sm leading-relaxed mb-4">
                                         You get a text with an accept link, and the PDF by email if you add one. Or skip it. Your quote is yours to look at either way.
                                     </p>
@@ -570,9 +585,13 @@ export const TestDrive = () => {
                                     <form onSubmit={handleGateSubmit} className="flex flex-col gap-3">
                                         <div className="grid grid-cols-2 gap-3">
                                             <div>
-                                                <label className="font-semibold text-xs block mb-1 text-navy">Name</label>
+                                                {/* Was "Name" - Owner comments.md Tier 2 #10: the demo quote,
+                                                    email and accept page all said "TradeAnchor", telling a
+                                                    sparky his customers would see our brand, not his. Same
+                                                    field, same length, now collects the business name instead. */}
+                                                <label className="font-semibold text-xs block mb-1 text-navy">Business name</label>
                                                 <input
-                                                    type="text" placeholder="John"
+                                                    type="text" placeholder="Kavan Electrical"
                                                     className="w-full bg-bg-off border border-border p-3 rounded-lg text-base focus:border-orange outline-none"
                                                     value={leadName} onChange={(e) => setLeadName(e.target.value)}
                                                 />
@@ -617,7 +636,7 @@ export const TestDrive = () => {
                                                 checked={consent}
                                                 onChange={(e) => setConsent(e.target.checked)}
                                             />
-                                            <span>I agree to TradeAnchor sending me this demo by SMS (and email if I add one), and contacting me about Flowio. I can opt out at any time. My details are kept for 12 months after our last contact. <a href="/privacy" target="_blank" rel="noreferrer" className="underline">Privacy notice</a>.</span>
+                                            <span>I agree to TradeAnchor sending me this demo by SMS (and email if I add one), and contacting me about TradeAnchor. I can opt out at any time. My details are kept for 12 months after our last contact. <a href="/privacy" target="_blank" rel="noreferrer" className="underline">Privacy notice</a>.</span>
                                         </label>
 
                                         {submitError && (
@@ -632,9 +651,9 @@ export const TestDrive = () => {
 
                                         <button
                                             type="submit" disabled={smsSending}
-                                            className="bg-orange text-white font-bold py-3.5 rounded-xl mt-1 hover:bg-orange-hover shadow-btn-primary transition-all flex justify-center items-center disabled:opacity-60"
+                                            className={`bg-orange text-white font-bold py-3.5 rounded-xl mt-1 hover:bg-orange-hover shadow-btn-primary transition-all flex justify-center items-center gap-2 ${smsSending ? '' : 'disabled:opacity-60'}`}
                                         >
-                                            {smsSending ? 'Sending...' : 'Send it to my phone →'}
+                                            {smsSending ? <><LoadingOrb size={20} onDark state="connecting" /> Sending...</> : 'Send it to my phone →'}
                                         </button>
                                     </form>
                                     <p className="text-xs text-text-muted text-center mt-3">
@@ -657,7 +676,23 @@ export const TestDrive = () => {
                                         We've texted the real client <strong>'Accept Quote'</strong> link to your mobile.{formEmail ? <> The PDF is on its way to <strong>{formEmail}</strong> and usually lands within about a minute.</> : null}
                                      </p>
 
+                                     <div className="mb-4 flex justify-center">
+                                        <SmsBubble label="The text your customer gets (example)" text={quoteArrivalText(leadName || 'Your Business Name', formMobile || '04XX XXX XXX')} />
+                                     </div>
+
                                      <div className="flex flex-col gap-3">
+                                        {/* Owner comments.md: "This person just gave me their mobile and
+                                            consent... the best-qualified lead the page produces. It has no
+                                            booking button." Copper, since this is a real conversion moment. */}
+                                        {import.meta.env.VITE_CALENDLY_URL && (
+                                            <a
+                                                href={import.meta.env.VITE_CALENDLY_URL}
+                                                target="_blank" rel="noreferrer"
+                                                className="block w-full text-center bg-orange text-white py-3 rounded-xl font-bold text-base hover:bg-orange-hover shadow-btn-primary transition-all active:translate-y-0.5"
+                                            >
+                                                Book a 15-minute fit call &rarr;
+                                            </a>
+                                        )}
                                         <button
                                             onClick={launchAcceptFlow}
                                             className="w-full bg-navy text-white py-3 rounded-xl font-bold text-base hover:bg-navy-light shadow-btn-navy transition-all active:translate-y-0.5"

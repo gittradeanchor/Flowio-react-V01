@@ -58,6 +58,10 @@ export const QuotingAudit = () => {
                 }),
             });
 
+            if ((window as any).fbq) {
+                (window as any).fbq('track', 'Lead', { content_name: 'audit' });
+            }
+
             setIsSubmitted(true);
         } catch {
             setError('Something went wrong. Please try again.');
@@ -78,7 +82,7 @@ export const QuotingAudit = () => {
                         </p>
                         <div className="mt-6 bg-orange/5 rounded-xl p-4 border border-orange/10">
                             <p className="text-sm font-bold text-navy">
-                                While you wait — <a href="#test-drive" className="text-orange underline underline-offset-2 hover:no-underline">try the live Test Drive</a> to see Flowio in action.
+                                While you wait, <a href="#test-drive" className="text-orange underline underline-offset-2 hover:no-underline">try the live Test Drive</a> to see TradeAnchor in action.
                             </p>
                         </div>
                     </div>
@@ -100,7 +104,7 @@ export const QuotingAudit = () => {
                             How much is quoting costing you?
                         </h2>
                         <p className="text-text-muted font-medium leading-relaxed mb-6">
-                            How much time do you spend each week writing quotes, chasing follow-ups, and doing admin after hours? Get a free personalised report showing exactly how much time and money you're losing — and how to fix it.
+                            How much time do you spend each week writing quotes, chasing follow-ups, and doing admin after hours? Get a free personalised report showing exactly how much time and money you're losing, and how to fix it.
                         </p>
                         <div className="flex flex-col gap-3 text-sm text-navy font-medium">
                             <div className="flex items-center gap-2">
