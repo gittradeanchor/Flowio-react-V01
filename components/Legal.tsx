@@ -129,6 +129,7 @@ export const Privacy = () => (
         <P>Who handles it: the tradie, and me. Cloudflare relays your submission to the backend (website delivery). It is stored on Google Cloud in Sydney, Australia. If you give an email address, a confirmation is sent by Google Workspace (Gmail) from quotes@tradeanchor.com.au. ClickSend (text messages) sees your name and mobile number in the text alert sent to the tradie, and sends any reminders. Section 7 lists the other services we run on, and says that some of them process data outside Australia. The form page itself has no analytics or advertising pixel. Its "Powered by TradeAnchor" link opens tradeanchor.com.au, which uses the Meta Pixel described in section 7.</P>
         <P>How long: {RETENTION}.</P>
         <P>Opting out: reply STOP to a text and the texts to your number stop. I act on it straight away and in any case within five business days. To see, correct or delete what is held about your request, contact us at {CONTACT_EMAIL} and ask. Section 9 explains how.</P>
+        <P>Text replies: for every mobile number TradeAnchor texts, I keep a keyed fingerprint of the number, a one-way code made with a secret key. It is used only to route replies to the right business and to act on STOP requests.</P>
 
         <H2>4. I do hold records</H2>
         <P>Quote data does not stay only in your Google account. It passes through and is stored on the backend I host, and I can see it. Your own copies also live in your Google account and stay there if this ends.</P>
