@@ -44,7 +44,7 @@ type FormState = {
 const BRAND = "#4A7C59";
 const BG = "#FDFBF7";
 const DRAFT_KEY = "tradeanchor_preinstall_draft_v3";
-const CONSENT_TEXT = "I consent to TradeAnchor sending SMS and email to my customers on my behalf for quotes and booking confirmations, and sending job alerts to me by SMS and email.";
+const CONSENT_TEXT = "I consent to TradeAnchor sending SMS and email to my customers on my behalf for quotes, booking confirmations, invoices, reminders when a customer goes quiet, and occasional review requests or offers for future work, and sending job alerts to me by SMS and email.";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TIMES = Array.from({ length: 31 }, (_, i) => {
   const minutes = 5 * 60 + i * 30;
@@ -265,7 +265,7 @@ export default function Preinstall() {
     setPricebookError(false);
 
     try {
-      const submitted = { ...form, ...derivedGst(form.gst_mode), business_hours: `${form.working_start}-${form.working_end}`, consent_text: CONSENT_TEXT, consent_version: "2026-10-29" };
+      const submitted = { ...form, ...derivedGst(form.gst_mode), business_hours: `${form.working_start}-${form.working_end}`, consent_text: CONSENT_TEXT, consent_version: "2026-12-30" };
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

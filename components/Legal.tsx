@@ -14,7 +14,7 @@ export const LEGAL_READY = true; // founder approved A8. NOTE: not yet read by a
 const CONTACT_EMAIL = 'hello@tradeanchor.com.au';
 const REFUND_EMAIL = 'refunds@tradeanchor.com.au'; // confirmed by founder
 const RETENTION = '12 months after our last contact, or sooner if you ask me to delete it'; // founder answer: 12 months (asked as a question, confirm)
-const UPDATED = '7 December 2026';
+const UPDATED = '30 December 2026';
 
 const H2 = ({ children }: { children: React.ReactNode }) => (
     <h2 className="text-xl font-black text-navy mt-8 mb-2">{children}</h2>
@@ -84,15 +84,21 @@ export const Terms = () => (
         <P>Text me if anything breaks. I reply within 4 business hours. Anything stopping quotes or deposits is fixed the same business day, and everything else within 2 business days. Support is included for as long as you are on TradeAnchor. "Breaks" means sending, the Accept page, deposits and booking. Up to 2 changes a month to your price list or templates are included. More than that is paid work, and I tell you the cost before I start. Founders get my direct mobile number on the setup call. Later customers get a support number or inbox.</P>
 
         <H2>7. Your data and your Sheet</H2>
-        <P>You own your customer data, your Sheet, your pricebook, your quote history and the documents generated for you. They live in your own Google account and stay there if this agreement ends for any reason, including if I stop trading. I hold quote and customer data on the backend I host only to run the service for you, as the <a className="underline" href="/privacy">privacy notice</a> sets out.</P>
+        <P>You own your Sheet, your pricebook, your quote history and the documents generated for you. They live in your own Google account and stay there if this agreement ends for any reason, including if I stop trading. Your customer records are held on the backend I host, as the <a className="underline" href="/privacy">privacy notice</a> sets out.</P>
+        <P>7.2 Aggregated data. You allow me to use job, quote, price, win-rate and payment data from your account in de-identified and aggregated form, combined with data from other tradies, to run and improve the service, publish benchmarks and offer related services. Aggregated data never identifies you, your business or your customers.</P>
+        <P>7.3 Customer history. I keep the customer records linked to your quotes and jobs, including after this agreement ends, for the purposes in the privacy notice. Clause 7.2 applies to them. The first paragraph of this section is read subject to this clause 7.3.</P>
         <P>I request Google access limited to the files this workflow creates and opens. I do not request access to your whole Drive or your email.</P>
         <P>The quoting engine is mine. You get no copy of it and no right to rebuild it. If I stop trading, the engine stops and your own files remain intact and readable.</P>
 
         <H2>8. What is not included</H2>
         <UL items={[
-            'Chaser (automatic follow-up of quotes that go quiet). Not live yet. It is the first founder feature to ship and is free for founders when it does.',
             'Any accounting integration. None is supplied and no date is promised.',
             'Quote building from a phone. You quote from your Google Sheet.',
+        ]} />
+        <H2>8.1 Fees on payments and recovered money</H2>
+        <UL items={[
+            'Platform fee. I charge 1% of each deposit and invoice payment taken through Stripe Connect on your account. The fee is deducted before payout to you.',
+            'Recovery share. Where the Chaser (automatic follow-up of quotes and invoices that go quiet) recovers a quote or invoice that would otherwise have gone unpaid, I keep 10% of the amount recovered. Recovery is counted when an outcome (quote accepted, deposit paid, time chosen or invoice paid) happens within 7 days after a chase text for that quote. Each recovery is recorded against the quote.',
         ]} />
 
         <H2>9. Limits on my liability</H2>
@@ -113,7 +119,8 @@ export const Privacy = () => (
         ]} />
 
         <H2>2. What I collect about your customer</H2>
-        <P>When you send a quote, your customer's name, contact details, site address and the quote contents pass through the hosted engine and are stored there. You decide what to send and to whom. I hold that data to run the quoting, acceptance and booking-request functions for you.</P>
+        <P>When a tradie sends your customer a quote, your name, contact details, site address and the quote contents are stored by TradeAnchor. We link your record across every TradeAnchor tradie who quotes you, so that quotes, jobs and payments stay in one place and you are not asked for the same details twice.</P>
+        <P>We contact you for the tradie you are dealing with: the quote, your booking, your invoice, reminders if you go quiet, and occasionally a review request or an offer for future work from that tradie. We use the record only for those purposes, and to produce de-identified, aggregated statistics that never identify you. You can ask us to see, correct or delete your record at {CONTACT_EMAIL}.</P>
 
         <H2>3. Quote requests made on a tradie's website</H2>
         <P>Some tradies put a TradeAnchor quote request form on their own website. If you fill one in, the tradie you are asking for a quote is the one collecting your information, and TradeAnchor holds it for them as their service provider. I use it only to run that tradie's quote request. I do not use it to market to you.</P>
